@@ -71,7 +71,8 @@ tree and needs no Direct3D hook or extra DLL.
 
 The reference mod for shadcn-vi is **Spotify Radio for GTA VI**, and so far it is the only mod built with it. It adds
 Spotify as a real station on the game's radio wheel. While you are tuned in, the radio menu shows an Apple-style
-Now Playing panel, and every new song pops up as a toast. Its source isn't public yet.
+Now Playing panel, and every new song pops up as a toast. Source and downloads:
+[dazacode/gta6-spotify-radio](https://github.com/dazacode/gta6-spotify-radio).
 
 | Playing | Paused, long Korean title | No artwork |
 | --- | --- | --- |

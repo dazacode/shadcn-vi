@@ -8,7 +8,8 @@ All notable changes to shadcn-vi are documented here. The format follows
 
 ### Added
 
-- Docs: Spotify Radio for GTA VI as the example mod, in the README and on its own page of the site.
+- Docs: Spotify Radio for GTA VI as the example mod, in the README and on its own page of the site, linked to
+  its source at dazacode/gta6-spotify-radio.
 
 ## [1.0.0] - 2026-12-12
 
