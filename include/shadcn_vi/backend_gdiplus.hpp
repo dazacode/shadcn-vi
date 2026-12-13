@@ -110,7 +110,8 @@ public:
         return box.Width / static_cast<float>(w_);
     }
 
-    bool SavePng(const std::wstring& path) {
+    // The whole image, or (crop.w > 0) the part of it in crop (px).
+    bool SavePng(const std::wstring& path, shadcn_vi::Rect crop = {}) {
         CLSID png{};
         UINT n = 0, size = 0;
         Gdiplus::GetImageEncodersSize(&n, &size);
@@ -119,7 +120,11 @@ public:
         Gdiplus::GetImageEncoders(n, size, enc);
         for (UINT i = 0; i < n; ++i)
             if (std::wstring(enc[i].MimeType) == L"image/png") png = enc[i].Clsid;
-        return bmp_.Save(path.c_str(), &png, nullptr) == Gdiplus::Ok;
+        if (crop.w <= 0) return bmp_.Save(path.c_str(), &png, nullptr) == Gdiplus::Ok;
+        std::unique_ptr<Gdiplus::Bitmap> part(bmp_.Clone(static_cast<INT>(crop.x), static_cast<INT>(crop.y),
+                                                         static_cast<INT>(crop.w), static_cast<INT>(crop.h),
+                                                         PixelFormat32bppARGB));
+        return part && part->Save(path.c_str(), &png, nullptr) == Gdiplus::Ok;
     }
 
     static std::wstring Wide(const char* s) {

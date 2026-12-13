@@ -1,0 +1,33 @@
+name: Feature request
+description: A new component, prop, theme option or icon.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to build?
+      description: The mod UI you are working on and what is missing for it.
+    validations:
+      required: true
+  - type: input
+    id: shadcn
+    attributes:
+      label: shadcn/ui reference
+      description: A link to the shadcn/ui component or example this should follow, if there is one.
+      placeholder: https://ui.shadcn.com/docs/components/...
+  - type: textarea
+    id: api
+    attributes:
+      label: Proposed API
+      description: How you would like to call it.
+      render: cpp
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I would like to send a pull request for this.

@@ -49,7 +49,7 @@ struct CardProps {
 inline Rect Card(Ui& ui, Rect r, const CardProps& p = {}) {
     const float rad = p.radius < 0 ? ui.theme.RadiusXl() : p.radius;
     const float op = p.opacity < 0 ? ui.theme.surfaceOpacity : p.opacity;
-    if (p.shadow) ui.Shadow(r, 4);
+    if (p.shadow) ui.theme.dark ? ui.Shadow(r, 4) : ui.Shadow(r, 1, 6);
     ui.RoundedRect(r, rad, Alpha(p.background ? p.background : ui.theme.card, op));
     ui.RoundedBorder(r, rad, p.border ? p.border : ui.theme.border);
     return r;
@@ -111,7 +111,7 @@ inline Rect Badge(Ui& ui, Vec2 pos, std::string_view s, const BadgeProps& p = {}
         case BadgeVariant::Default: bg = t.primary; fg = t.primaryForeground; break;
         case BadgeVariant::Secondary: bg = t.secondary; fg = t.secondaryForeground; break;
         case BadgeVariant::Outline: border = t.border; fg = t.foreground; break;
-        case BadgeVariant::Destructive: bg = Alpha(t.destructive, 0.9f); fg = t.destructiveForeground; break;
+        case BadgeVariant::Destructive: bg = Alpha(t.destructive, t.dark ? 0.6f : 1.0f); fg = t.destructiveForeground; break;
     }
     const float rad = t.RadiusMd();
     if (bg) ui.RoundedRect(r, rad, bg);
@@ -126,7 +126,7 @@ inline Rect Badge(Ui& ui, Vec2 pos, std::string_view s, const BadgeProps& p = {}
 }
 
 // ---- Button ----------------------------------------------------------------------------------------------------------
-enum class ButtonVariant { Default, Secondary, Outline, Ghost, Destructive };
+enum class ButtonVariant { Default, Secondary, Outline, Ghost, Destructive, Link };
 enum class ButtonSize { Sm, Default, Lg, IconSm, Icon, IconLg };
 struct ButtonProps {
     ButtonVariant variant = ButtonVariant::Default;
@@ -139,6 +139,9 @@ struct ButtonProps {
     bool focused = false, pressed = false, disabled = false;
     bool active = false;        // a toggle that is on: content in activeColor and a dot under it
     Color activeColor = 0;      // 0: theme.brand
+    unsigned corners = Ui::kAll;// rounded corners (Button Group rounds only its ends)
+    unsigned sides = 15;        // border sides (Button Group items share their inner borders)
+    bool defaultFocus = false;  // takes focus when its popup opens (an alert dialog's Cancel)
 };
 
 inline float ButtonHeight(ButtonSize s) {
@@ -170,19 +173,25 @@ inline Rect Button(Ui& ui, Rect r, const ButtonProps& p) {
     switch (p.variant) {
         case ButtonVariant::Default:
             bg = Alpha(t.primary, press ? 0.8f : hover ? 0.9f : 1.0f); fg = t.primaryForeground; break;
-        case ButtonVariant::Secondary:
-            bg = press ? Mix(t.secondary, t.foreground, 0.12f) : hover ? Mix(t.secondary, t.foreground, 0.06f) : t.secondary;
-            fg = t.secondaryForeground; break;
-        case ButtonVariant::Outline:   // dark: bg-input/30 border-input hover:bg-input/50
-            bg = Alpha(t.input, press ? 0.8f : hover ? 0.5f : 0.3f); border = t.input; break;
-        case ButtonVariant::Ghost:     // hover:bg-accent (dark: accent/50)
-            bg = press ? t.accent : hover ? Alpha(t.accent, 0.8f) : 0; fg = hover || press ? t.accentForeground : t.foreground; break;
-        case ButtonVariant::Destructive:
-            bg = Alpha(t.destructive, press ? 0.8f : hover ? 0.9f : 1.0f); fg = t.destructiveForeground; break;
+        case ButtonVariant::Secondary:   // hover:bg-secondary/80
+            bg = Alpha(t.secondary, press ? 0.7f : hover ? 0.8f : 1.0f); fg = t.secondaryForeground; break;
+        case ButtonVariant::Outline:
+            if (t.dark) bg = Alpha(t.input, press ? 0.8f : hover ? 0.5f : 0.3f), border = t.input;   // dark:bg-input/30
+            else bg = press ? Mix(t.accent, t.foreground, 0.04f) : hover ? t.accent : t.background, border = t.border;
+            if (hover || press) fg = t.accentForeground;
+            break;
+        case ButtonVariant::Ghost:       // hover:bg-accent (dark: accent/50)
+            bg = press ? t.accent : hover ? Alpha(t.accent, t.dark ? 0.6f : 1.0f) : 0;
+            fg = hover || press ? t.accentForeground : t.foreground; break;
+        case ButtonVariant::Destructive: // bg-destructive text-white dark:bg-destructive/60
+            bg = Alpha(t.destructive, (t.dark ? 0.6f : 1.0f) * (press ? 0.8f : hover ? 0.9f : 1.0f));
+            fg = t.destructiveForeground; break;
+        case ButtonVariant::Link:        // text-primary underline-offset-4 hover:underline
+            fg = t.primary; break;
     }
     const float rad = p.round ? std::min(r.w, r.h) / 2 : t.RadiusMd();
-    if (bg) ui.RoundedRect(r, rad, bg);
-    if (border) ui.RoundedBorder(r, rad, border);
+    if (bg) ui.RoundedRect(r, rad, bg, p.corners);
+    if (border) ui.RoundedBorder(r, rad, border, p.corners, p.sides);
     if (p.active) fg = p.activeColor ? p.activeColor : t.brand;
 
     const float isz = p.iconSize > 0 ? p.iconSize : 16;
@@ -198,6 +207,8 @@ inline Rect Button(Ui& ui, Rect r, const ButtonProps& p) {
         x += isz + gap;
     }
     if (hasLabel) ui.DrawText(p.label, x, std::round(r.CenterY() - ty.lineHeight / 2) + dy, ty, fg);
+    if (hasLabel && p.variant == ButtonVariant::Link && hover)
+        ui.FillRect({x, std::round(r.CenterY() + 8), textW, 1}, fg);
     if (p.active) Dot(ui, {r.CenterX(), std::round(r.CenterY() + isz / 2 + 5)}, 4, fg);
     return r;
 }

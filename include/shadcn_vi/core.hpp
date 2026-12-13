@@ -55,6 +55,7 @@ struct Rect {
     constexpr float Bottom() const { return y + h; }
     constexpr float CenterX() const { return x + w / 2; }
     constexpr float CenterY() const { return y + h / 2; }
+    constexpr bool Contains(Vec2 p) const { return p.x >= x && p.x < x + w && p.y >= y && p.y < y + h; }
     constexpr Rect Inset(float d) const { return {x + d, y + d, w - 2 * d, h - 2 * d}; }
     constexpr Rect Inset(float dx, float dy) const { return {x + dx, y + dy, w - 2 * dx, h - 2 * dy}; }
     constexpr Rect Inset(float l, float t, float r, float b) const { return {x + l, y + t, w - l - r, h - t - b}; }
@@ -67,20 +68,24 @@ struct Rect {
 };
 
 // --- theme ---------------------------------------------------------------------------------------------------------
-// shadcn/ui "zinc", dark. `brand` is the accent override (e.g. Spotify green); shadcn's own `accent` token stays the
-// hover surface it is in shadcn.
+// shadcn/ui's tokens (v4, new-york). Theme::Zinc() is the default dark theme; Theme::Preset() gives every base
+// colour (zinc, slate, stone, neutral, gray) and colour theme (blue, green, orange, rose, violet, yellow) in dark or
+// light, and the theme can be swapped at runtime (ui.theme = ...). `brand` is an accent override (e.g. Spotify
+// green); shadcn's own `accent` token stays the hover surface it is in shadcn.
 struct Theme {
+    bool dark = true;
     Color background = Rgb(0x09090B), foreground = Rgb(0xFAFAFA);
-    Color card = Rgb(0x09090B), cardForeground = Rgb(0xFAFAFA);
-    Color popover = Rgb(0x09090B), popoverForeground = Rgb(0xFAFAFA);
-    Color primary = Rgb(0xFAFAFA), primaryForeground = Rgb(0x18181B);
+    Color card = Rgb(0x18181B), cardForeground = Rgb(0xFAFAFA);
+    Color popover = Rgb(0x18181B), popoverForeground = Rgb(0xFAFAFA);
+    Color primary = Rgb(0xE4E4E7), primaryForeground = Rgb(0x18181B);
     Color secondary = Rgb(0x27272A), secondaryForeground = Rgb(0xFAFAFA);
     Color muted = Rgb(0x27272A), mutedForeground = Rgb(0xA1A1AA);
     Color accent = Rgb(0x27272A), accentForeground = Rgb(0xFAFAFA);
-    Color destructive = Rgb(0x7F1D1D), destructiveForeground = Rgb(0xFAFAFA);
-    Color border = Rgb(0x27272A), input = Rgb(0x27272A), ring = Rgb(0xD4D4D8);
-    Color brand = Rgb(0xFAFAFA);       // the accent override; defaults to primary
-    float radius = 8;                   // --radius: 0.5rem
+    Color destructive = Rgb(0xFF6467), destructiveForeground = Rgb(0xFFFFFF);
+    Color border = 0xFFFFFF1Au, input = 0xFFFFFF26u, ring = Rgb(0x71717A);
+    Color chart[5] = {Rgb(0x1447E6), Rgb(0x00BC7D), Rgb(0xFE9A00), Rgb(0xAD46FF), Rgb(0xFF2056)};
+    Color brand = Rgb(0xE4E4E7);       // the accent override; defaults to primary
+    float radius = 10;                  // --radius: 0.625rem
     float surfaceOpacity = 0.94f;       // cards and toasts over a game scene let a little of it through
     float shadowOpacity = 0.30f;        // soft shadow under cards and toasts (0: none)
 
@@ -89,9 +94,93 @@ struct Theme {
     float RadiusLg() const { return radius; }
     float RadiusXl() const { return radius + 4; }
 
-    static Theme Zinc() { return {}; }
+    // A base colour: the Tailwind grey scale 50, 100, 200, ... 900, 950.
+    static Theme FromGray(const Color (&g)[11], bool dark) {
+        Theme t;
+        t.dark = dark;
+        if (!dark) t.shadowOpacity = 0.10f;   // shadow-sm on a light page
+        if (dark) {
+            t.background = g[10]; t.foreground = g[0];
+            t.card = t.popover = g[9]; t.cardForeground = t.popoverForeground = g[0];
+            t.primary = g[2]; t.primaryForeground = g[9];
+            t.secondary = t.muted = t.accent = g[8];
+            t.secondaryForeground = t.accentForeground = g[0];
+            t.mutedForeground = g[4];
+            t.destructive = Rgb(0xFF6467); t.destructiveForeground = Rgb(0xFFFFFF);
+            t.border = 0xFFFFFF1Au; t.input = 0xFFFFFF26u; t.ring = g[5];
+        } else {
+            t.background = t.card = t.popover = Rgb(0xFFFFFF);
+            t.foreground = t.cardForeground = t.popoverForeground = g[10];
+            t.primary = g[9]; t.primaryForeground = g[0];
+            t.secondary = t.muted = t.accent = g[1];
+            t.secondaryForeground = t.accentForeground = g[9];
+            t.mutedForeground = g[5];
+            t.destructive = Rgb(0xE7000B); t.destructiveForeground = Rgb(0xFFFFFF);
+            t.border = t.input = g[2]; t.ring = g[4];
+            const Color lightChart[5] = {Rgb(0xF54900), Rgb(0x009689), Rgb(0x104E64), Rgb(0xFFB900), Rgb(0xFE9A00)};
+            for (int i = 0; i < 5; ++i) t.chart[i] = lightChart[i];
+        }
+        t.brand = t.primary;
+        return t;
+    }
+    static Theme Zinc(bool dark = true) {
+        static constexpr Color g[11] = {Rgb(0xFAFAFA), Rgb(0xF4F4F5), Rgb(0xE4E4E7), Rgb(0xD4D4D8), Rgb(0xA1A1AA),
+                                        Rgb(0x71717A), Rgb(0x52525B), Rgb(0x3F3F46), Rgb(0x27272A), Rgb(0x18181B),
+                                        Rgb(0x09090B)};
+        return FromGray(g, dark);
+    }
+    static Theme Slate(bool dark = true) {
+        static constexpr Color g[11] = {Rgb(0xF8FAFC), Rgb(0xF1F5F9), Rgb(0xE2E8F0), Rgb(0xCBD5E1), Rgb(0x94A3B8),
+                                        Rgb(0x64748B), Rgb(0x475569), Rgb(0x334155), Rgb(0x1E293B), Rgb(0x0F172A),
+                                        Rgb(0x020617)};
+        return FromGray(g, dark);
+    }
+    static Theme Stone(bool dark = true) {
+        static constexpr Color g[11] = {Rgb(0xFAFAF9), Rgb(0xF5F5F4), Rgb(0xE7E5E4), Rgb(0xD6D3D1), Rgb(0xA8A29E),
+                                        Rgb(0x78716C), Rgb(0x57534E), Rgb(0x44403C), Rgb(0x292524), Rgb(0x1C1917),
+                                        Rgb(0x0C0A09)};
+        return FromGray(g, dark);
+    }
+    static Theme Neutral(bool dark = true) {
+        static constexpr Color g[11] = {Rgb(0xFAFAFA), Rgb(0xF5F5F5), Rgb(0xE5E5E5), Rgb(0xD4D4D4), Rgb(0xA3A3A3),
+                                        Rgb(0x737373), Rgb(0x525252), Rgb(0x404040), Rgb(0x262626), Rgb(0x171717),
+                                        Rgb(0x0A0A0A)};
+        return FromGray(g, dark);
+    }
+    static Theme Gray(bool dark = true) {
+        static constexpr Color g[11] = {Rgb(0xF9FAFB), Rgb(0xF3F4F6), Rgb(0xE5E7EB), Rgb(0xD1D5DB), Rgb(0x9CA3AF),
+                                        Rgb(0x6B7280), Rgb(0x4B5563), Rgb(0x374151), Rgb(0x1F2937), Rgb(0x111827),
+                                        Rgb(0x030712)};
+        return FromGray(g, dark);
+    }
+    // A colour theme: a base colour with its own primary (and ring, which follows primary).
+    Theme WithPrimary(Color p, Color pfg) const {
+        Theme t = *this;
+        t.primary = t.ring = t.brand = p;
+        t.primaryForeground = pfg;
+        return t;
+    }
+    // By name: "zinc", "slate", "stone", "neutral", "gray", "blue", "green", "orange", "rose", "violet", "yellow".
+    // Unknown names give zinc.
+    static Theme Preset(std::string_view name, bool dark = true) {
+        if (name == "slate") return Slate(dark);
+        if (name == "stone") return Stone(dark);
+        if (name == "neutral") return Neutral(dark);
+        if (name == "gray") return Gray(dark);
+        if (name == "blue")
+            return Slate(dark).WithPrimary(Rgb(dark ? 0x3B82F6 : 0x2563EB), Rgb(dark ? 0x0F172A : 0xF8FAFC));
+        if (name == "green")
+            return Zinc(dark).WithPrimary(Rgb(dark ? 0x22C55E : 0x16A34A), Rgb(dark ? 0x052E16 : 0xF0FDF4));
+        if (name == "orange") return Stone(dark).WithPrimary(Rgb(dark ? 0xEA580C : 0xF97316), Rgb(0xFAFAF9));
+        if (name == "rose") return Zinc(dark).WithPrimary(Rgb(0xE11D48), Rgb(0xFFF1F2));
+        if (name == "violet") return Gray(dark).WithPrimary(Rgb(dark ? 0x6D28D9 : 0x7C3AED), Rgb(0xF9FAFB));
+        if (name == "yellow") return Stone(dark).WithPrimary(Rgb(0xFACC15), Rgb(0x422006));
+        return Zinc(dark);
+    }
     Theme WithBrand(Color c) const { Theme t = *this; t.brand = c; return t; }
 };
+inline constexpr std::string_view kThemePresets[] = {"zinc", "slate", "stone", "neutral", "gray", "blue",
+                                                      "green", "orange", "rose", "violet", "yellow"};
 
 // --- type ----------------------------------------------------------------------------------------------------------
 namespace font {
@@ -183,7 +272,9 @@ struct Texture {
     bool ok = false;
 };
 
-inline constexpr int kCornerRadii[] = {2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 32};   // tools/make_assets.py
+inline constexpr int kCornerRadii[] = {2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 15, 16, 17,
+                                      18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32};   // tools/make_assets.py
+inline constexpr int kDiscSizes[] = {4, 6, 8, 10, 12, 16, 20, 24, 32};
 inline constexpr int kIconSizes[] = {16, 20, 24, 32};
 inline constexpr float kShadowExtent = 24, kShadowRadius = 12;
 
@@ -198,6 +289,12 @@ public:
     float opacity = 1;   // multiplies every colour's alpha (see ScopedOpacity)
 
     Backend& backend() { return *backend_; }
+    // Points drawing at `b` (a recorder for a deferred layer, see Ctx); returns the one it replaces.
+    Backend* SwapBackend(Backend* b) {
+        Backend* old = backend_;
+        backend_ = b;
+        return old;
+    }
 
     // Strings the engine cannot draw go through `f` (e.g. a DWriteText). nullptr: the engine draws them (boxes).
     void SetTextFallback(TextFallback* f) { fallback_ = f; }
@@ -279,44 +376,73 @@ public:
         return best;
     }
 
+    // Which corners a RoundedRect / RoundedBorder rounds (the rest stay square: joined button groups).
+    enum Corners : unsigned { kTL = 1, kTR = 2, kBL = 4, kBR = 8, kAll = 15, kLeft = kTL | kBL, kRight = kTR | kBR,
+                              kTop = kTL | kTR, kBottom = kBL | kBR };
+
     // A filled rounded rectangle: four corner textures and three rects, none overlapping (so translucent fills
     // stay even).
-    void RoundedRect(Rect r, float radius, Color c) {
+    void RoundedRect(Rect r, float radius, Color c, unsigned corners = kAll) {
         if (!Visible(c)) return;
         r = Snap(r);
         const float rad = CornerRadius(radius, r);
-        if (rad <= 0) return FillRect(r, c);
+        if (rad <= 0 || !corners) return FillRect(r, c);
         const int ri = static_cast<int>(rad);
-        DrawCorner("fill", ri, Corner::TL, {r.x, r.y, rad, rad}, c);
-        DrawCorner("fill", ri, Corner::TR, {r.Right() - rad, r.y, rad, rad}, c);
-        DrawCorner("fill", ri, Corner::BL, {r.x, r.Bottom() - rad, rad, rad}, c);
-        DrawCorner("fill", ri, Corner::BR, {r.Right() - rad, r.Bottom() - rad, rad, rad}, c);
+        const Rect tl{r.x, r.y, rad, rad}, tr{r.Right() - rad, r.y, rad, rad};
+        const Rect bl{r.x, r.Bottom() - rad, rad, rad}, br{r.Right() - rad, r.Bottom() - rad, rad, rad};
+        (corners & kTL) ? DrawCorner("fill", ri, Corner::TL, tl, c) : FillRect(tl, c);
+        (corners & kTR) ? DrawCorner("fill", ri, Corner::TR, tr, c) : FillRect(tr, c);
+        (corners & kBL) ? DrawCorner("fill", ri, Corner::BL, bl, c) : FillRect(bl, c);
+        (corners & kBR) ? DrawCorner("fill", ri, Corner::BR, br, c) : FillRect(br, c);
         FillRect({r.x + rad, r.y, r.w - 2 * rad, rad}, c);
         FillRect({r.x, r.y + rad, r.w, r.h - 2 * rad}, c);
         FillRect({r.x + rad, r.Bottom() - rad, r.w - 2 * rad, rad}, c);
     }
 
     // A 1 px border along a rounded rectangle's edge (inside it, like CSS border-box): ring corners + 4 rects.
-    void RoundedBorder(Rect r, float radius, Color c) {
+    // `sides` drops edges (bit 1 top, 2 right, 4 bottom, 8 left): a joined group shares one border between items.
+    void RoundedBorder(Rect r, float radius, Color c, unsigned corners = kAll, unsigned sides = 15) {
         if (!Visible(c)) return;
         r = Snap(r);
-        const float rad = CornerRadius(radius, r), px = 1;
+        float rad = CornerRadius(radius, r);
+        if (!corners) rad = 0;
+        const float px = 1;
         if (rad <= 0) {
-            FillRect({r.x, r.y, r.w, px}, c);
-            FillRect({r.x, r.Bottom() - px, r.w, px}, c);
-            FillRect({r.x, r.y + px, px, r.h - 2 * px}, c);
-            FillRect({r.Right() - px, r.y + px, px, r.h - 2 * px}, c);
+            if (sides & 1) FillRect({r.x, r.y, r.w, px}, c);
+            if (sides & 4) FillRect({r.x, r.Bottom() - px, r.w, px}, c);
+            const float y0 = r.y + ((sides & 1) ? px : 0), y1 = r.Bottom() - ((sides & 4) ? px : 0);
+            if (sides & 8) FillRect({r.x, y0, px, y1 - y0}, c);
+            if (sides & 2) FillRect({r.Right() - px, y0, px, y1 - y0}, c);
             return;
         }
+        const int ri = static_cast<int>(rad);
+        auto corner = [&](unsigned bit, Corner k, Rect box, unsigned sideA, unsigned sideB) {
+            if (corners & bit) return DrawCorner("ring", ri, k, box, c);
+            // A square corner: the two edges run through it.
+            const bool top = k == Corner::TL || k == Corner::TR, left = k == Corner::TL || k == Corner::BL;
+            if (sides & sideA) FillRect({box.x, top ? box.y : box.Bottom() - px, box.w, px}, c);
+            if (sides & sideB) FillRect({left ? box.x : box.Right() - px, box.y + (top ? px : 0), px, box.h - px}, c);
+        };
+        corner(kTL, Corner::TL, {r.x, r.y, rad, rad}, 1, 8);
+        corner(kTR, Corner::TR, {r.Right() - rad, r.y, rad, rad}, 1, 2);
+        corner(kBL, Corner::BL, {r.x, r.Bottom() - rad, rad, rad}, 4, 8);
+        corner(kBR, Corner::BR, {r.Right() - rad, r.Bottom() - rad, rad, rad}, 4, 2);
+        if (sides & 1) FillRect({r.x + rad, r.y, r.w - 2 * rad, px}, c);
+        if (sides & 4) FillRect({r.x + rad, r.Bottom() - px, r.w - 2 * rad, px}, c);
+        if (sides & 8) FillRect({r.x, r.y + rad, px, r.h - 2 * rad}, c);
+        if (sides & 2) FillRect({r.Right() - px, r.y + rad, px, r.h - 2 * rad}, c);
+    }
+
+    // Only the four 1 px corner arcs of RoundedBorder (dashed borders draw their own edges).
+    void CornerRing(Rect r, float radius, Color c) {
+        r = Snap(r);
+        const float rad = CornerRadius(radius, r);
+        if (rad <= 0 || !Visible(c)) return;
         const int ri = static_cast<int>(rad);
         DrawCorner("ring", ri, Corner::TL, {r.x, r.y, rad, rad}, c);
         DrawCorner("ring", ri, Corner::TR, {r.Right() - rad, r.y, rad, rad}, c);
         DrawCorner("ring", ri, Corner::BL, {r.x, r.Bottom() - rad, rad, rad}, c);
         DrawCorner("ring", ri, Corner::BR, {r.Right() - rad, r.Bottom() - rad, rad, rad}, c);
-        FillRect({r.x + rad, r.y, r.w - 2 * rad, px}, c);
-        FillRect({r.x + rad, r.Bottom() - px, r.w - 2 * rad, px}, c);
-        FillRect({r.x, r.y + rad, px, r.h - 2 * rad}, c);
-        FillRect({r.Right() - px, r.y + rad, px, r.h - 2 * rad}, c);
     }
 
     // Paints `c` outside a rounded rectangle's corners (over an image drawn square), which rounds it.
@@ -402,6 +528,44 @@ public:
         if (fallback_ && NeedsFallback(s) && DrawFallback(s, x, y, t, c, a)) return;
         const std::string z(s);
         backend_->Text(z.c_str(), SnapX(x) / kRefW, y / kRefH, Scale(t), t.font, Fade(c), static_cast<int>(a));
+    }
+
+    // Width of the first `bytes` bytes of s (for a caret). Strings the engine cannot draw use the fallback's cluster
+    // advances (so measuring every prefix does not render every prefix).
+    float PrefixWidth(std::string_view s, std::size_t bytes, Type t) {
+        bytes = std::min(bytes, s.size());
+        if (bytes == 0) return 0;
+        if (fallback_ && NeedsFallback(s)) {
+            const FallbackText* f = Fallback(s, t);
+            if (!f || f->failed) return TextWidth(s.substr(0, bytes), t);
+            float w = 0;
+            for (std::size_t i = 0; i < f->cut.size(); ++i)
+                if (f->cut[i] <= bytes) w = f->advance[i];
+            return w;
+        }
+        return TextWidth(s.substr(0, bytes), t);
+    }
+
+    // ---- discs --------------------------------------------------------------------------------------------------
+    // A filled circle (or, with ring, a 1 px circle) `size` px across centred on c. Sizes without a texture scale
+    // the next larger one down; past 32 it is a rounded rect.
+    void Disc(Vec2 c, float size, Color col, bool ring = false) {
+        if (size <= 0 || !Visible(col)) return;
+        const Rect r{c.x - size / 2, c.y - size / 2, size, size};
+        if (size > 32.01f) {
+            if (ring) RoundedBorder(r, size / 2, col);
+            else RoundedRect(r, size / 2, col);
+            return;
+        }
+        int pick = 32;
+        for (int k : kDiscSizes)
+            if (static_cast<float>(k) >= size - 0.01f) { pick = k; break; }
+        char name[24];
+        std::snprintf(name, sizeof(name), "%s_%d", ring ? "circle" : "disc", pick);
+        const Texture t = Asset(name);
+        if (!t.ok || r.w <= 0) return;
+        // Not snapped: dots along a chart line keep their sub-pixel places.
+        backend_->Image(t.id, r.x / kRefW, r.y / kRefH, r.w / kRefW, r.h / kRefH, Fade(col));
     }
 
     // ---- icons --------------------------------------------------------------------------------------------------

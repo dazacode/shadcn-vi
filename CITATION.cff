@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use shadcn-vi, please cite it using these metadata."
+title: "shadcn-vi: shadcn/ui components for GTA VI ScriptHook mods"
+abstract: >-
+  A header-only C++20 immediate-mode UI library that brings the shadcn/ui design system (themes, components and
+  Lucide-style icons) to GTA VI mods made with ScriptHook VI, with a GDI+ preview renderer and a DirectWrite text
+  fallback for scripts beyond Latin-1.
+type: software
+authors:
+  - alias: dazacode
+repository-code: "https://github.com/dazacode/shadcn-vi"
+url: "https://dazacode.github.io/shadcn-vi/"
+license: MIT
+version: 1.0.0
+date-released: "2026-12-12"
+keywords:
+  - shadcn
+  - shadcn-ui
+  - gta6
+  - gta-vi
+  - scripthookvi
+  - cpp20
+  - header-only
+  - immediate-mode-gui
+  - game-ui
+  - modding

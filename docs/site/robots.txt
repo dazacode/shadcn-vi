@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dazacode.github.io/shadcn-vi/sitemap.xml

@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ API reference | shadcn-vi</title>
+<meta name="description" content="API reference for shadcn-vi: the Ui context, theme, components, layout, animation and backends of the header-only C++20 ScriptHook VI UI library.">
+<link rel="canonical" href="https://dazacode.github.io/shadcn-vi/api.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#09090b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="shadcn-vi">
+<meta property="og:title" content="C++ API reference | shadcn-vi">
+<meta property="og:description" content="API reference for shadcn-vi: the Ui context, theme, components, layout, animation and backends of the header-only C++20 ScriptHook VI UI library.">
+<meta property="og:url" content="https://dazacode.github.io/shadcn-vi/api.html">
+<meta property="og:image" content="https://dazacode.github.io/shadcn-vi/images/hero.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="shadcn-vi: shadcn/ui components drawn in a GTA VI ScriptHook mod">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="C++ API reference | shadcn-vi">
+<meta name="twitter:description" content="API reference for shadcn-vi: the Ui context, theme, components, layout, animation and backends of the header-only C++20 ScriptHook VI UI library.">
+<meta name="twitter:image" content="https://dazacode.github.io/shadcn-vi/images/hero.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "API reference for shadcn-vi: the Ui context, theme, components, layout, animation and backends of the header-only C++20 ScriptHook VI UI library.",
+  "url": "https://dazacode.github.io/shadcn-vi/api.html",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "shadcn-vi",
+    "url": "https://dazacode.github.io/shadcn-vi/"
+  },
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "shadcn-vi",
+    "codeRepository": "https://github.com/dazacode/shadcn-vi"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="./"><img src="favicon.svg" alt="" width="24" height="24"><span>shadcn-vi</span></a>
+<nav aria-label="Main"><ul>
+<li><a href="./">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="components.html">Components</a></li>
+<li><a href="theming.html">Theming</a></li>
+<li><a href="api.html" aria-current="page">API reference</a></li>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="https://github.com/dazacode/shadcn-vi">GitHub</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main" class="wrap">
+<div class="page-head">
+<h1>API reference</h1>
+<p class="lede">Every public declaration in <code>include/shadcn_vi/</code>, with the comment written above it in the
+header. Everything lives in namespace <code>shadcn_vi</code>; <code>shadcn_vi.hpp</code> adds the alias
+<code>sv</code>. This page is generated from the headers by <code>scripts/gen_docs.py</code>.</p>
+</div>
+<nav class="toc" aria-label="Headers"><h2>Headers</h2><ul>
+<li><a href="#shadcn-vi"><code>shadcn_vi.hpp</code></a></li>
+<li><a href="#core"><code>core.hpp</code></a></li>
+<li><a href="#components"><code>components.hpp</code></a></li>
+<li><a href="#layout"><code>layout.hpp</code></a></li>
+<li><a href="#anim"><code>anim.hpp</code></a></li>
+<li><a href="#text-dwrite"><code>text_dwrite.hpp</code></a></li>
+<li><a href="#backend-shvi"><code>backend_shvi.hpp</code></a></li>
+<li><a href="#backend-gdiplus"><code>backend_gdiplus.hpp</code></a></li>
+<li><a href="#controls"><code>controls.hpp</code></a></li>
+<li><a href="#data"><code>data.hpp</code></a></li>
+<li><a href="#display"><code>display.hpp</code></a></li>
+<li><a href="#input"><code>input.hpp</code></a></li>
+<li><a href="#input-shvi"><code>input_shvi.hpp</code></a></li>
+<li><a href="#overlays"><code>overlays.hpp</code></a></li>
+<li><a href="#sonner"><code>sonner.hpp</code></a></li>
+<li><code>assets.hpp</code> (generated texture data, not listed)</li>
+</ul></nav>
+<section class="api-header" id="shadcn-vi">
+<h2><code>&lt;shadcn_vi/shadcn_vi.hpp&gt;</code></h2>
+<p>shadcn-vi: shadcn/ui&#x27;s design system for GTA VI ScriptHook mods. Header-only, C++20.</p>
+<pre><code>#include &lt;shadcn_vi/shadcn_vi.hpp&gt;
+#include &lt;shadcn_vi/backend_shvi.hpp&gt;
+#include &lt;shadcn_vi/input_shvi.hpp&gt;
+sv::ShviBackend backend;
+sv::Ui ui(backend, sv::Theme::Preset(&quot;zinc&quot;));
+sv::Ctx ctx(ui);
+ui.Init(cacheDir);                                      // once: writes the textures</code></pre>
+<p>api-&gt;keyboard_register(&amp;sv::ShviInput::OnKey, &amp;keys);   // once every frame: ctx.Begin(keys.Poll(nowMs)); if (sv::Button(ctx, sv::Vec2{760, 320}, {.label = &quot;Save&quot;})) Save();</p>
+<pre><code>sv::Switch(ctx, {760, 372}, &quot;Airplane mode&quot;, airplane);</code></pre>
+<p>ctx.End();                                            // draws popups on top</p>
+
+</section>
+<section class="api-header" id="core">
+<h2><code>&lt;shadcn_vi/core.hpp&gt;</code></h2>
+<p>shadcn-vi core: colours, the zinc theme, the type scale, the drawing backend and the Ui context with its primitives (rounded rectangles, 1 px borders, image corner masks, shadows, text, icons).</p>
+<p>Units: everything is in pixels of a 1920x1080 reference screen (so shadcn&#x27;s px values carry over), origin top left. The context converts to the engine&#x27;s normalised 0..1 coordinates and snaps edges to the real screen&#x27;s pixels (Ui::SetScreen, 1920x1080 by default). Colours are 0xRRGGBBAA.</p>
+<article class="decl" id="core-color">
+<h3><a href="#core-color"><span class="ns">sv::</span><code>Color</code></a> <span class="kind">alias</span></h3>
+<pre><code>using Color = std::uint32_t;</code></pre>
+</article>
+<article class="decl" id="core-rgb">
+<h3><a href="#core-rgb"><span class="ns">sv::</span><code>Rgb</code></a> <span class="kind">function</span></h3>
+<pre><code>constexpr Color Rgb(std::uint32_t rgb);</code></pre>
+</article>
+<article class="decl" id="core-alphaof">
+<h3><a href="#core-alphaof"><span class="ns">sv::</span><code>AlphaOf</code></a> <span class="kind">function</span></h3>
+<pre><code>constexpr std::uint8_t AlphaOf(Color c);</code></pre>
+</article>
+<article class="decl" id="core-alpha">
+<h3><a href="#core-alpha"><span class="ns">sv::</span><code>Alpha</code></a> <span class="kind">function</span></h3>
+<p><code>c</code> with its alpha multiplied by a (0..1): Tailwind&#x27;s bg-primary/90 is Alpha(primary, 0.9f).</p>
+<pre><code>constexpr Color Alpha(Color c, float a);</code></pre>
+</article>
+<article class="decl" id="core-mix">
+<h3><a href="#core-mix"><span class="ns">sv::</span><code>Mix</code></a> <span class="kind">function</span></h3>
+<p>Linear mix of two colours, alpha included.</p>
+<pre><code>constexpr Color Mix(Color a, Color b, float t);</code></pre>
+</article>
+<article class="decl" id="core-vec2">
+<h3><a href="#core-vec2"><span class="ns">sv::</span><code>Vec2</code></a> <span class="kind">type</span></h3>
+<pre><code>struct Vec2 {
+    float x = 0, y = 0;
+};</code></pre>
+</article>
+<article class="decl" id="core-rect">
+<h3><a href="#core-rect"><span class="ns">sv::</span><code>Rect</code></a> <span class="kind">type</span></h3>
+<pre><code>struct Rect {
+    float x = 0, y = 0, w = 0, h = 0;
+    constexpr float Right() const { return x + w; }
+    constexpr float Bottom() const { return y + h; }
+    constexpr float CenterX() const { return x + w / 2; }
+    constexpr float CenterY() const { return y + h / 2; }
+    constexpr bool Contains(Vec2 p) const { return p.x &gt;= x &amp;&amp; p.x &lt; x + w &amp;&amp; p.y &gt;= y &amp;&amp; p.y &lt; y + h; }
+    constexpr Rect Inset(float d) const { return {x + d, y + d, w - 2 * d, h - 2 * d}; }
+    constexpr Rect Inset(float dx, float dy) const { return {x + dx, y + dy, w - 2 * dx, h - 2 * dy}; }
+    constexpr Rect Inset(float l, float t, float r, float b) const { return {x + l, y + t, w - l - r, h - t - b}; }
+    constexpr Rect Offset(float dx, float dy) const { return {x + dx, y + dy, w, h}; }
+    // Slices from an edge: the slice; the rest stays in *this.
+    Rect CutTop(float a) { Rect r{x, y, w, a}; y += a; h -= a; return r; }
+    Rect CutBottom(float a) { h -= a; return {x, y + h, w, a}; }
+    Rect CutLeft(float a) { Rect r{x, y, a, h}; x += a; w -= a; return r; }
+    Rect CutRight(float a) { w -= a; return {x + w, y, a, h}; }
+};</code></pre>
+</article>
+<article class="decl" id="core-theme">
+<h3><a href="#core-theme"><span class="ns">sv::</span><code>Theme</code></a> <span class="kind">type</span></h3>
+<p>shadcn/ui&#x27;s tokens (v4, new-york). Theme::Zinc() is the default dark theme; Theme::Preset() gives every base colour (zinc, slate, stone, neutral, gray) and colour theme (blue, green, orange, rose, violet, yellow) in dark or light, and the theme can be swapped at runtime (ui.theme = ...). <code>brand</code> is an accent override (e.g. Spotify green); shadcn&#x27;s own <code>accent</code> token stays the hover surface it is in shadcn.</p>
+<pre><code>struct Theme {
+    bool dark = true;
+    Color background = Rgb(0x09090B), foreground = Rgb(0xFAFAFA);
+    Color card = Rgb(0x18181B), cardForeground = Rgb(0xFAFAFA);
+    Color popover = Rgb(0x18181B), popoverForeground = Rgb(0xFAFAFA);
+    Color primary = Rgb(0xE4E4E7), primaryForeground = Rgb(0x18181B);
+    Color secondary = Rgb(0x27272A), secondaryForeground = Rgb(0xFAFAFA);
+    Color muted = Rgb(0x27272A), mutedForeground = Rgb(0xA1A1AA);
+    Color accent = Rgb(0x27272A), accentForeground = Rgb(0xFAFAFA);
+    Color destructive = Rgb(0xFF6467), destructiveForeground = Rgb(0xFFFFFF);
+    Color border = 0xFFFFFF1Au, input = 0xFFFFFF26u, ring = Rgb(0x71717A);
+    Color chart[5] = {Rgb(0x1447E6), Rgb(0x00BC7D), Rgb(0xFE9A00), Rgb(0xAD46FF), Rgb(0xFF2056)};
+    Color brand = Rgb(0xE4E4E7);       // the accent override; defaults to primary
+    float radius = 10;                  // --radius: 0.625rem
+    float surfaceOpacity = 0.94f;       // cards and toasts over a game scene let a little of it through
+    float shadowOpacity = 0.30f;        // soft shadow under cards and toasts (0: none)
+
+    float RadiusSm() const { return radius - 4; }
+    float RadiusMd() const { return radius - 2; }
+    float RadiusLg() const { return radius; }
+    float RadiusXl() const { return radius + 4; }
+
+    // A base colour: the Tailwind grey scale 50, 100, 200, ... 900, 950.
+    static Theme FromGray(const Color (&amp;g)[11], bool dark) { ... }
+    static Theme Zinc(bool dark = true) { ... }
+    static Theme Slate(bool dark = true) { ... }
+    static Theme Stone(bool dark = true) { ... }
+    static Theme Neutral(bool dark = true) { ... }
+    static Theme Gray(bool dark = true) { ... }
+    // A colour theme: a base colour with its own primary (and ring, which follows primary).
+    Theme WithPrimary(Color p, Color pfg) const { ... }
+    // By name: &quot;zinc&quot;, &quot;slate&quot;, &quot;stone&quot;, &quot;neutral&quot;, &quot;gray&quot;, &quot;blue&quot;, &quot;green&quot;, &quot;orange&quot;, &quot;rose&quot;, &quot;violet&quot;, &quot;yellow&quot;.
+    // Unknown names give zinc.
+    static Theme Preset(std::string_view name, bool dark = true) { ... }
+    Theme WithBrand(Color c) const { Theme t = *this; t.brand = c; return t; }
+};</code></pre>
+</article>
+<article class="decl" id="core-kthemepresets">
+<h3><a href="#core-kthemepresets"><span class="ns">sv::</span><code>kThemePresets</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr std::string_view kThemePresets[] = {&quot;zinc&quot;, &quot;slate&quot;, &quot;stone&quot;, &quot;neutral&quot;, &quot;gray&quot;, &quot;blue&quot;,
+&quot;green&quot;, &quot;orange&quot;, &quot;rose&quot;, &quot;violet&quot;, &quot;yellow&quot;};</code></pre>
+</article>
+<article class="decl" id="core-regular-bold-display">
+<h3><a href="#core-regular-bold-display"><span class="ns">sv::font::</span><code>Regular, Bold, Display</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr int Regular = 0, Bold = 1, Display = 2;</code></pre>
+</article>
+<article class="decl" id="core-type">
+<h3><a href="#core-type"><span class="ns">sv::</span><code>Type</code></a> <span class="kind">type</span></h3>
+<p>A Tailwind text size: font size and line height in px, and the face. The engine sizes text by its full line (ascent + descent): Segoe UI&#x27;s is 1.331 em, Bahnschrift&#x27;s 1.0 em (the SDK&#x27;s advance table is in thousandths of it).</p>
+<pre><code>struct Type {
+    float size = 14, lineHeight = 20;
+    int font = font::Regular;
+    constexpr Type Medium() const { return {size, lineHeight, font::Bold}; }    // font-medium / semibold / bold
+    constexpr Type Leading(float lh) const { return {size, lh, font}; }
+};</code></pre>
+</article>
+<article class="decl" id="core-xs-sm-base-lg-xl">
+<h3><a href="#core-xs-sm-base-lg-xl"><span class="ns">sv::text::</span><code>xs, sm, base, lg, xl</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr Type xs{12, 16}, sm{14, 20}, base{16, 24}, lg{18, 28}, xl{20, 28};</code></pre>
+</article>
+<article class="decl" id="core-kfontline">
+<h3><a href="#core-kfontline"><span class="ns">sv::</span><code>kFontLine</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr float kFontLine[3] = {1.3308f, 1.3308f, 1.001f};</code></pre>
+</article>
+<article class="decl" id="core-kenginetextheight">
+<h3><a href="#core-kenginetextheight"><span class="ns">sv::</span><code>kEngineTextHeight</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr float kEngineTextHeight = 0.06f;</code></pre>
+</article>
+<article class="decl" id="core-align">
+<h3><a href="#core-align"><span class="ns">sv::</span><code>Align</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class Align { Left = 0, Center = 1, Right = 2 };</code></pre>
+</article>
+<article class="decl" id="core-backend">
+<h3><a href="#core-backend"><span class="ns">sv::</span><code>Backend</code></a> <span class="kind">type</span></h3>
+<p>What shadcn-vi needs from a renderer, in the engine&#x27;s units (normalised 0..1, colours 0xRRGGBBAA). backend_shvi.hpp implements it with ScriptHook VI; backend_gdiplus.hpp renders previews to a PNG; tests record the calls.</p>
+<pre><code>class Backend {
+    virtual ~Backend() = default;
+    virtual void Rect(float x, float y, float w, float h, Color rgba) = 0;
+    // y: top of the line (a line is scale * 0.06 screen heights tall); align 0 left, 1 centre, 2 right.
+    virtual void Text(const char* utf8, float x, float y, float scale, int font, Color rgba, int align) = 0;
+    // rgba multiplies the texture.
+    virtual void Image(std::uint32_t id, float x, float y, float w, float h, Color rgba) = 0;
+    // Width in screen widths of `utf8` drawn at scale in face `font`.
+    virtual float TextWidth(std::string_view utf8, float scale, int font) = 0;
+    virtual bool TextureLoad(const char* utf8Path, std::uint32_t* id) = 0;
+};</code></pre>
+</article>
+<article class="decl" id="core-needsfallback">
+<h3><a href="#core-needsfallback"><span class="ns">sv::</span><code>NeedsFallback</code></a> <span class="kind">function</span></h3>
+<p>The engine&#x27;s fonts are Dear ImGui atlases baked with ImGui&#x27;s default glyph ranges (ScriptHookVI.dll keeps only GetGlyphRangesDefault): U+0020..U+00FF. Anything else (CJK, Hangul, Cyrillic, Greek, Arabic, Thai, even Latin Extended) draws as boxes, so a string holding any such code point goes through a TextFallback (text_dwrite.hpp) as a whole: rendered to a white PNG, drawn as an image tinted by the text colour.</p>
+<pre><code>inline bool NeedsFallback(std::string_view s);</code></pre>
+</article>
+<article class="decl" id="core-fallbacktext">
+<h3><a href="#core-fallbacktext"><span class="ns">sv::</span><code>FallbackText</code></a> <span class="kind">type</span></h3>
+<p>One string rendered by a TextFallback, in px at the em size it was asked for. Fields are valid once <code>ready</code>.</p>
+<pre><code>struct FallbackText {
+    std::atomic&lt;bool&gt; ready{false};
+    bool failed = false;
+    std::string path;                 // UTF-8 path of the PNG: white on transparent, at 2x
+    float width = 0;                  // advance width
+    float bmpW = 0, bmpH = 0;         // the image&#x27;s size
+    float originX = 0, baselineY = 0; // the text&#x27;s start and baseline inside the image
+    float ascent = 0;                 // the engine face&#x27;s ascent: its baseline is this far below the line top
+    std::vector&lt;std::uint32_t&gt; cut;   // UTF-8 byte offset after each grapheme cluster
+    std::vector&lt;float&gt; advance;       // width up to each cut
+    float ellipsis = 0;               // width of &quot;...&quot;
+    std::chrono::steady_clock::time_point readyAt{};
+};</code></pre>
+</article>
+<article class="decl" id="core-textfallback">
+<h3><a href="#core-textfallback"><span class="ns">sv::</span><code>TextFallback</code></a> <span class="kind">type</span></h3>
+<p>Renders strings the engine cannot, off the draw path. Get never blocks: it queues the string and returns its record (not ready yet), or nullptr when it cannot take more.</p>
+<pre><code>class TextFallback {
+    virtual ~TextFallback() = default;
+    virtual const FallbackText* Get(std::string_view utf8, int font, float emPx) = 0;
+    virtual void Shutdown() = 0;   // stops and joins its worker
+    float fadeMs = 120;            // a string fades in over this once it is ready
+};</code></pre>
+</article>
+<article class="decl" id="core-texture">
+<h3><a href="#core-texture"><span class="ns">sv::</span><code>Texture</code></a> <span class="kind">type</span></h3>
+<pre><code>struct Texture {
+    std::uint32_t id = 0;
+    bool ok = false;
+};</code></pre>
+</article>
+<article class="decl" id="core-kcornerradii">
+<h3><a href="#core-kcornerradii"><span class="ns">sv::</span><code>kCornerRadii</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr int kCornerRadii[] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32};</code></pre>
+</article>
+<article class="decl" id="core-kdiscsizes">
+<h3><a href="#core-kdiscsizes"><span class="ns">sv::</span><code>kDiscSizes</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr int kDiscSizes[] = {4, 6, 8, 10, 12, 16, 20, 24, 32};</code></pre>
+</article>
+<article class="decl" id="core-kiconsizes">
+<h3><a href="#core-kiconsizes"><span class="ns">sv::</span><code>kIconSizes</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr int kIconSizes[] = {16, 20, 24, 32};</code></pre>
+</article>
+<article class="decl" id="core-kshadowextent-kshadowradius">
+<h3><a href="#core-kshadowextent-kshadowradius"><span class="ns">sv::</span><code>kShadowExtent, kShadowRadius</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr float kShadowExtent = 24, kShadowRadius = 12;</code></pre>
+</article>
+<article class="decl" id="core-corner">
+<h3><a href="#core-corner"><span class="ns">sv::</span><code>Corner</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class Corner { TL, TR, BL, BR };</code></pre>
+</article>
+<article class="decl" id="core-ui">
+<h3><a href="#core-ui"><span class="ns">sv::</span><code>Ui</code></a> <span class="kind">type</span></h3>
+<pre><code>class Ui {
+    explicit Ui(Backend&amp; b, Theme t = Theme::Zinc()) : backend_(&amp;b), theme(t) {}
+
+    Theme theme;
+    float opacity = 1;   // multiplies every colour&#x27;s alpha (see ScopedOpacity)
+
+    Backend&amp; backend() { return *backend_; }
+    // Points drawing at `b` (a recorder for a deferred layer, see Ctx); returns the one it replaces.
+    Backend* SwapBackend(Backend* b) { ... }
+
+    // Strings the engine cannot draw go through `f` (e.g. a DWriteText). nullptr: the engine draws them (boxes).
+    void SetTextFallback(TextFallback* f) { fallback_ = f; }
+    // At unload: stops the text fallback&#x27;s worker (joins it).
+    void Shutdown() { ... }
+    int maxTextTextures = 256;   // texture_load has no unload and the host&#x27;s image slots are finite
+
+    // The real screen in pixels, for snapping edges. Layout stays in 1920x1080 reference px.
+    void SetScreen(float widthPx, float heightPx) { ... }
+
+    // Writes the embedded textures to `cacheDir` (created if missing) so texture_load can read them by path.
+    // A file already there with the right size is kept. Textures load lazily on first use. Returns false when the
+    // folder cannot be written.
+    bool Init(const std::filesystem::path&amp; cacheDir) { ... }
+
+    // An embedded texture by name (&quot;icon_play_20&quot;, &quot;corner_fill_r8_tl&quot;), loaded on first use.
+    Texture Asset(std::string_view name) { ... }
+
+    // Any PNG/JPEG on disk (cover art). Cached by path.
+    Texture LoadTexture(const std::string&amp; utf8Path) { ... }
+
+    // ---- primitives (reference px) ----------------------------------------------------------------------------
+    void FillRect(Rect r, Color c) { ... }
+
+    void DrawImage(Texture t, Rect r, Color tint = 0xFFFFFFFFu) { ... }
+
+    // The corner radius we have a texture for: the largest available &lt;= radius (and &lt;= half the box).
+    static float CornerRadius(float radius, Rect r) { ... }
+
+    // Which corners a RoundedRect / RoundedBorder rounds (the rest stay square: joined button groups).
+    enum Corners : unsigned { ... }
+
+    // A filled rounded rectangle: four corner textures and three rects, none overlapping (so translucent fills
+    // stay even).
+    void RoundedRect(Rect r, float radius, Color c, unsigned corners = kAll) { ... }
+
+    // A 1 px border along a rounded rectangle&#x27;s edge (inside it, like CSS border-box): ring corners + 4 rects.
+    // `sides` drops edges (bit 1 top, 2 right, 4 bottom, 8 left): a joined group shares one border between items.
+    void RoundedBorder(Rect r, float radius, Color c, unsigned corners = kAll, unsigned sides = 15) { ... }
+
+    // Only the four 1 px corner arcs of RoundedBorder (dashed borders draw their own edges).
+    void CornerRing(Rect r, float radius, Color c) { ... }
+
+    // Paints `c` outside a rounded rectangle&#x27;s corners (over an image drawn square), which rounds it.
+    void CornerMask(Rect r, float radius, Color c) { ... }
+
+    // A soft shadow outside `r` (drawn before it), offset down by dy, spread over `extent` px. Black at `strength`.
+    void Shadow(Rect r, float dy = 4, float extent = kShadowExtent, float strength = -1) { ... }
+
+    // ---- text ---------------------------------------------------------------------------------------------------
+    static float Scale(Type t) { return t.size * kFontLine[Face(t.font)] / (kRefH * kEngineTextHeight); }
+    float TextWidth(std::string_view s, Type t) { ... }
+
+    // `s` cut on UTF-8 boundaries to fit maxW px, ending in &quot;...&quot; when cut (Tailwind&#x27;s truncate).
+    std::string Truncate(std::string_view s, float maxW, Type t) { ... }
+
+    // Draws one line in the CSS box model: `lineTop` is the top of the line box (t.lineHeight tall); the glyphs
+    // sit in it like a browser centres the font&#x27;s content area. x is the left edge, centre or right edge by align.
+    void DrawText(std::string_view s, float x, float lineTop, Type t, Color c, Align a = Align::Left) { ... }
+
+    // Width of the first `bytes` bytes of s (for a caret). Strings the engine cannot draw use the fallback&#x27;s cluster
+    // advances (so measuring every prefix does not render every prefix).
+    float PrefixWidth(std::string_view s, std::size_t bytes, Type t) { ... }
+
+    // ---- discs --------------------------------------------------------------------------------------------------
+    // A filled circle (or, with ring, a 1 px circle) `size` px across centred on c. Sizes without a texture scale
+    // the next larger one down; past 32 it is a rounded rect.
+    void Disc(Vec2 c, float size, Color col, bool ring = false) { ... }
+
+    // ---- icons --------------------------------------------------------------------------------------------------
+    // An icon centred in `box` at `size` px. 16, 20, 24 and 32 have exact textures; other sizes scale the next
+    // larger one down (textures are 2x, so that stays sharp).
+    void Icon(std::string_view name, Rect box, float size, Color c) { ... }
+
+    // ---- helpers --------------------------------------------------------------------------------------------------
+    Color Fade(Color c) const { return Alpha(c, opacity); }
+    bool Visible(Color c) const { return AlphaOf(c) &gt; 0 &amp;&amp; opacity &gt; 0.002f; }
+
+    // Edges rounded to the real screen&#x27;s pixels (in reference px).
+    Rect Snap(Rect r) const { ... }
+    float SnapX(float x) const { const float k = screenW_ / kRefW; return std::round(x * k) / k; }
+    float SnapY(float y) const { const float k = screenH_ / kRefH; return std::round(y * k) / k; }
+
+    static constexpr float kRefW = 1920, kRefH = 1080;
+};</code></pre>
+</article>
+<article class="decl" id="core-scopedopacity">
+<h3><a href="#core-scopedopacity"><span class="ns">sv::</span><code>ScopedOpacity</code></a> <span class="kind">type</span></h3>
+<p>Multiplies the context&#x27;s opacity for a scope (fades a whole panel).</p>
+<pre><code>class ScopedOpacity {
+    ScopedOpacity(Ui&amp; ui, float a) : ui_(ui), saved_(ui.opacity) { ui.opacity *= std::clamp(a, 0.0f, 1.0f); }
+    ~ScopedOpacity() { ui_.opacity = saved_; }
+    ScopedOpacity(const ScopedOpacity&amp;) = delete;
+    ScopedOpacity&amp; operator=(const ScopedOpacity&amp;) = delete;
+};</code></pre>
+</article>
+</section>
+<section class="api-header" id="components">
+<h2><code>&lt;shadcn_vi/components.hpp&gt;</code></h2>
+<p>shadcn-vi components. Immediate mode: call each one every frame with where it goes and its props; each returns the rect it drew so layouts can chain. Sizes, spacing and colours follow shadcn/ui (new-york, v4) in px.</p>
+<article class="decl" id="components-textprops">
+<h3><a href="#components-textprops"><span class="ns">sv::</span><code>TextProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct TextProps {
+    Type type = text::sm;
+    Color color = 0;          // 0: theme.foreground
+    Align align = Align::Left;
+    float maxWidth = 0;       // &gt; 0: truncate with an ellipsis to fit
+};</code></pre>
+</article>
+<article class="decl" id="components-text">
+<h3><a href="#components-text"><span class="ns">sv::</span><code>Text</code></a> <span class="kind">function</span></h3>
+<p>One line. pos.x is the left edge, centre or right edge (by align); pos.y the top of the line box.</p>
+<pre><code>inline Rect Text(Ui&amp; ui, Vec2 pos, std::string_view s, const TextProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="components-mutedtext">
+<h3><a href="#components-mutedtext"><span class="ns">sv::</span><code>MutedText</code></a> <span class="kind">function</span></h3>
+<pre><code>inline Rect MutedText(Ui&amp; ui, Vec2 pos, std::string_view s, TextProps p =;</code></pre>
+</article>
+<article class="decl" id="components-dot">
+<h3><a href="#components-dot"><span class="ns">sv::</span><code>Dot</code></a> <span class="kind">function</span></h3>
+<pre><code>inline Rect Dot(Ui&amp; ui, Vec2 center, float size, Color c);</code></pre>
+</article>
+<article class="decl" id="components-cardprops">
+<h3><a href="#components-cardprops"><span class="ns">sv::</span><code>CardProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct CardProps {
+    float radius = -1;        // -1: rounded-xl
+    Color background = 0;     // 0: theme.card
+    Color border = 0;         // 0: theme.border
+    float opacity = -1;       // -1: theme.surfaceOpacity
+    bool shadow = true;
+};</code></pre>
+</article>
+<article class="decl" id="components-card">
+<h3><a href="#components-card"><span class="ns">sv::</span><code>Card</code></a> <span class="kind">function</span></h3>
+<p>bg-card, 1 px border, rounded-xl, a soft shadow. Returns r; lay its content out in r.Inset(padding).</p>
+<pre><code>inline Rect Card(Ui&amp; ui, Rect r, const CardProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="components-cardsurface">
+<h3><a href="#components-cardsurface"><span class="ns">sv::</span><code>CardSurface</code></a> <span class="kind">function</span></h3>
+<p>The colour behind a card&#x27;s content (to mask image corners against).</p>
+<pre><code>inline Color CardSurface(const Ui&amp; ui);</code></pre>
+</article>
+<article class="decl" id="components-materialprops">
+<h3><a href="#components-materialprops"><span class="ns">sv::</span><code>MaterialProps</code></a> <span class="kind">type</span></h3>
+<p>The engine cannot blur, so the material is a translucent warm-neutral fill (optionally tinted toward a colour, e.g. the cover art&#x27;s average, as iOS does), a 1 px white hairline inside its edge and a wide soft shadow.</p>
+<pre><code>struct MaterialProps {
+    float radius = 24;
+    Color base = Rgb(0x1E1E20);     // rgb(30,30,32)
+    float opacity = 0.72f;
+    Color tint = 0;                 // != 0: mixed into the fill by tintAmount
+    float tintAmount = 0.2f;
+    Color hairline = 0xFFFFFF1Au;   // white 10%
+    float shadowExtent = 40, shadowOffset = 10, shadowStrength = 0.35f;
+};</code></pre>
+</article>
+<article class="decl" id="components-materialfill">
+<h3><a href="#components-materialfill"><span class="ns">sv::</span><code>MaterialFill</code></a> <span class="kind">function</span></h3>
+<p>The fill colour (to mask image corners against).</p>
+<pre><code>inline Color MaterialFill(const MaterialProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="components-material">
+<h3><a href="#components-material"><span class="ns">sv::</span><code>Material</code></a> <span class="kind">function</span></h3>
+<pre><code>inline Rect Material(Ui&amp; ui, Rect r, const MaterialProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="components-separator">
+<h3><a href="#components-separator"><span class="ns">sv::</span><code>Separator</code></a> <span class="kind">function</span></h3>
+<pre><code>inline Rect Separator(Ui&amp; ui, Vec2 pos, float length, bool vertical = false);</code></pre>
+</article>
+<article class="decl" id="components-badgevariant">
+<h3><a href="#components-badgevariant"><span class="ns">sv::</span><code>BadgeVariant</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class BadgeVariant { Default, Secondary, Outline, Destructive };</code></pre>
+</article>
+<article class="decl" id="components-badgeprops">
+<h3><a href="#components-badgeprops"><span class="ns">sv::</span><code>BadgeProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct BadgeProps {
+    BadgeVariant variant = BadgeVariant::Default;
+    Color dot = 0;             // != 0: a 6 px dot before the text in this colour
+    Align anchor = Align::Left;// pos.x is the badge&#x27;s left edge, centre or right edge
+    Type type = text::xs.Medium();
+};</code></pre>
+</article>
+<article class="decl" id="components-badgewidth">
+<h3><a href="#components-badgewidth"><span class="ns">sv::</span><code>BadgeWidth</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float BadgeWidth(Ui&amp; ui, std::string_view s, const BadgeProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="components-kbadgeheight">
+<h3><a href="#components-kbadgeheight"><span class="ns">sv::</span><code>kBadgeHeight</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr float kBadgeHeight = 22;</code></pre>
+</article>
+<article class="decl" id="components-badge">
+<h3><a href="#components-badge"><span class="ns">sv::</span><code>Badge</code></a> <span class="kind">function</span></h3>
+<p>rounded-md, px-2 py-0.5, text-xs font-medium.</p>
+<pre><code>inline Rect Badge(Ui&amp; ui, Vec2 pos, std::string_view s, const BadgeProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="components-buttonvariant">
+<h3><a href="#components-buttonvariant"><span class="ns">sv::</span><code>ButtonVariant</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class ButtonVariant { Default, Secondary, Outline, Ghost, Destructive, Link };</code></pre>
+</article>
+<article class="decl" id="components-buttonsize">
+<h3><a href="#components-buttonsize"><span class="ns">sv::</span><code>ButtonSize</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class ButtonSize { Sm, Default, Lg, IconSm, Icon, IconLg };</code></pre>
+</article>
+<article class="decl" id="components-buttonprops">
+<h3><a href="#components-buttonprops"><span class="ns">sv::</span><code>ButtonProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct ButtonProps {
+    ButtonVariant variant = ButtonVariant::Default;
+    ButtonSize size = ButtonSize::Default;
+    std::string_view label;
+    std::string_view icon;      // a Lucide name (&quot;play&quot;); drawn before the label
+    float iconSize = 0;         // 0: 16 (size-4)
+    bool round = false;         // rounded-full
+    // States. There is no mouse: `focused` is hover (the item the pad / keys are on).
+    bool focused = false, pressed = false, disabled = false;
+    bool active = false;        // a toggle that is on: content in activeColor and a dot under it
+    Color activeColor = 0;      // 0: theme.brand
+    unsigned corners = Ui::kAll;// rounded corners (Button Group rounds only its ends)
+    unsigned sides = 15;        // border sides (Button Group items share their inner borders)
+    bool defaultFocus = false;  // takes focus when its popup opens (an alert dialog&#x27;s Cancel)
+};</code></pre>
+</article>
+<article class="decl" id="components-buttonheight">
+<h3><a href="#components-buttonheight"><span class="ns">sv::</span><code>ButtonHeight</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float ButtonHeight(ButtonSize s);</code></pre>
+</article>
+<article class="decl" id="components-isiconsize">
+<h3><a href="#components-isiconsize"><span class="ns">sv::</span><code>IsIconSize</code></a> <span class="kind">function</span></h3>
+<pre><code>inline bool IsIconSize(ButtonSize s);</code></pre>
+</article>
+<article class="decl" id="components-buttonwidth">
+<h3><a href="#components-buttonwidth"><span class="ns">sv::</span><code>ButtonWidth</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float ButtonWidth(Ui&amp; ui, const ButtonProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="components-button">
+<h3><a href="#components-button"><span class="ns">sv::</span><code>Button</code></a> <span class="kind">function</span></h3>
+<p>Draws the button in r (its size from ButtonWidth / ButtonHeight, or any size you like).</p>
+<pre><code>inline Rect Button(Ui&amp; ui, Rect r, const ButtonProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="components-button-2">
+<h3><a href="#components-button-2"><span class="ns">sv::</span><code>Button</code></a> <span class="kind">function</span></h3>
+<pre><code>inline Rect Button(Ui&amp; ui, Vec2 pos, const ButtonProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="components-progressprops">
+<h3><a href="#components-progressprops"><span class="ns">sv::</span><code>ProgressProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct ProgressProps {
+    Color indicator = 0;   // 0: theme.primary
+    Color track = 0;       // 0: primary/20
+};</code></pre>
+</article>
+<article class="decl" id="components-progress">
+<h3><a href="#components-progress"><span class="ns">sv::</span><code>Progress</code></a> <span class="kind">function</span></h3>
+<p>h-2 rounded-full; value 0..1. The track is r (its height is the bar&#x27;s).</p>
+<pre><code>inline Rect Progress(Ui&amp; ui, Rect r, float value, const ProgressProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="components-sliderprops">
+<h3><a href="#components-sliderprops"><span class="ns">sv::</span><code>SliderProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct SliderProps {
+    Color range = 0;          // 0: theme.primary
+    Color track = 0;          // 0: theme.muted
+    float trackHeight = 6;    // h-1.5
+    bool thumb = true;
+    float thumbSize = 16;     // size-4
+    bool focused = false;     // ring-4 ring-ring/50 round the thumb
+};</code></pre>
+</article>
+<article class="decl" id="components-slider">
+<h3><a href="#components-slider"><span class="ns">sv::</span><code>Slider</code></a> <span class="kind">function</span></h3>
+<p>The track runs across r (vertically centred); the thumb&#x27;s centre sits on the value, inside r.</p>
+<pre><code>inline Rect Slider(Ui&amp; ui, Rect r, float value, const SliderProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="components-kkbdheight">
+<h3><a href="#components-kkbdheight"><span class="ns">sv::</span><code>kKbdHeight</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr float kKbdHeight = 20;</code></pre>
+</article>
+<article class="decl" id="components-kbdwidth">
+<h3><a href="#components-kbdwidth"><span class="ns">sv::</span><code>KbdWidth</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float KbdWidth(Ui&amp; ui, std::string_view key);</code></pre>
+</article>
+<article class="decl" id="components-kbd">
+<h3><a href="#components-kbd"><span class="ns">sv::</span><code>Kbd</code></a> <span class="kind">function</span></h3>
+<p>h-5 min-w-5 px-1 rounded-sm bg-muted text-muted-foreground text-xs font-medium.</p>
+<pre><code>inline Rect Kbd(Ui&amp; ui, Vec2 pos, std::string_view key);</code></pre>
+</article>
+<article class="decl" id="components-keyhintwidth">
+<h3><a href="#components-keyhintwidth"><span class="ns">sv::</span><code>KeyHintWidth</code></a> <span class="kind">function</span></h3>
+<p>Keys (each a Kbd, 4 px apart) then a muted text-xs label, 6 px after. Empty keys are skipped.</p>
+<pre><code>inline float KeyHintWidth(Ui&amp; ui, std::initializer_list&lt;std::string_view&gt; keys, std::string_view label);</code></pre>
+</article>
+<article class="decl" id="components-keyhint">
+<h3><a href="#components-keyhint"><span class="ns">sv::</span><code>KeyHint</code></a> <span class="kind">function</span></h3>
+<pre><code>inline Rect KeyHint(Ui&amp; ui, Vec2 pos, std::initializer_list&lt;std::string_view&gt; keys, std::string_view label);</code></pre>
+</article>
+<article class="decl" id="components-imageprops">
+<h3><a href="#components-imageprops"><span class="ns">sv::</span><code>ImageProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct ImageProps {
+    float radius = -1;              // -1: rounded-md; &gt;= half the size: a circle (Avatar)
+    Color mask = 0;                 // what is behind the image (corners are painted in it); 0: CardSurface
+    std::string_view fallbackIcon = &quot;music&quot;;
+    Color tint = 0xFFFFFFFFu;
+};</code></pre>
+</article>
+<article class="decl" id="components-image">
+<h3><a href="#components-image"><span class="ns">sv::</span><code>Image</code></a> <span class="kind">function</span></h3>
+<p>The image drawn square, then its corners covered in the colour behind it: rounded without clipping. Without a texture: a bg-muted rounded box with a muted icon (AvatarFallback).</p>
+<pre><code>inline Rect Image(Ui&amp; ui, Rect r, Texture tex, const ImageProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="components-toastposition">
+<h3><a href="#components-toastposition"><span class="ns">sv::</span><code>ToastPosition</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class ToastPosition { TopRight, TopLeft, TopCenter, BottomRight, BottomLeft, BottomCenter };</code></pre>
+</article>
+<article class="decl" id="components-toastprops">
+<h3><a href="#components-toastprops"><span class="ns">sv::</span><code>ToastProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct ToastProps {
+    std::string_view caption;       // small muted line above the title (&quot;Now playing&quot;)
+    std::string_view title;         // text-sm font-medium
+    std::string_view description;   // muted
+    Texture image;                  // optional, left; with `showImage` and no texture: the fallback box
+    bool showImage = false;
+    float imageSize = 40;
+    float width = 356;
+    ToastPosition position = ToastPosition::TopRight;
+    float margin = 24;
+    Type captionType = text::xs, titleType = text::sm.Medium(), descriptionType = text::xs;
+};</code></pre>
+</article>
+<article class="decl" id="components-toastheight">
+<h3><a href="#components-toastheight"><span class="ns">sv::</span><code>ToastHeight</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float ToastHeight(const ToastProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="components-toast">
+<h3><a href="#components-toast"><span class="ns">sv::</span><code>Toast</code></a> <span class="kind">function</span></h3>
+<p>A Sonner toast: bg-popover, border, rounded-lg, p-4, shadow-lg. <code>presence</code> 0..1 (anim::Presence::Eased()) fades it and slides it in from its edge by 16 px.</p>
+<pre><code>inline Rect Toast(Ui&amp; ui, const ToastProps&amp; p, float presence = 1);</code></pre>
+</article>
+</section>
+<section class="api-header" id="layout">
+<h2><code>&lt;shadcn_vi/layout.hpp&gt;</code></h2>
+<p>shadcn-vi layout helpers: flex-like rows and columns with a gap, and alignment of a box in another.</p>
+<article class="decl" id="layout-valign">
+<h3><a href="#layout-valign"><span class="ns">sv::</span><code>VAlign</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class VAlign { Top, Center, Bottom };</code></pre>
+</article>
+<article class="decl" id="layout-alignin">
+<h3><a href="#layout-alignin"><span class="ns">sv::</span><code>AlignIn</code></a> <span class="kind">function</span></h3>
+<p>A w x h box placed in <code>outer</code> (items-* / justify-*).</p>
+<pre><code>constexpr Rect AlignIn(Rect outer, float w, float h, Align ax = Align::Center, VAlign ay = VAlign::Center);</code></pre>
+</article>
+<article class="decl" id="layout-centerin">
+<h3><a href="#layout-centerin"><span class="ns">sv::</span><code>CenterIn</code></a> <span class="kind">function</span></h3>
+<pre><code>constexpr Rect CenterIn(Rect outer, float w, float h);</code></pre>
+</article>
+<article class="decl" id="layout-stacklength">
+<h3><a href="#layout-stacklength"><span class="ns">sv::</span><code>StackLength</code></a> <span class="kind">function</span></h3>
+<p>Total length of items with a gap between them.</p>
+<pre><code>inline float StackLength(std::initializer_list&lt;float&gt; sizes, float gap);</code></pre>
+</article>
+<article class="decl" id="layout-row">
+<h3><a href="#layout-row"><span class="ns">sv::</span><code>Row</code></a> <span class="kind">type</span></h3>
+<p>flex-row: items left to right from x with <code>gap</code>, each h tall (items vertically centred by AlignIn if smaller).</p>
+<pre><code>struct Row {
+    float x = 0, y = 0, h = 0, gap = 0;
+    float cursor = 0;
+    Row(float x_, float y_, float h_, float gap_) : x(x_), y(y_), h(h_), gap(gap_), cursor(x_) {}
+    // A row of total width `width` placed in `outer` by `align` (justify-start / center / end).
+    static Row In(Rect outer, float width, float gap, Align align = Align::Center) { ... }
+    Rect Next(float w) { ... }
+    Rect Next(float w, float itemH) { return AlignIn(Next(w), w, itemH, Align::Left, VAlign::Center); }
+    float Used() const { return cursor &gt; x ? cursor - gap - x : 0; }
+};</code></pre>
+</article>
+<article class="decl" id="layout-column">
+<h3><a href="#layout-column"><span class="ns">sv::</span><code>Column</code></a> <span class="kind">type</span></h3>
+<p>flex-col: items top to bottom from y with <code>gap</code>.</p>
+<pre><code>struct Column {
+    float x = 0, y = 0, w = 0, gap = 0;
+    float cursor = 0;
+    Column(float x_, float y_, float w_, float gap_) : x(x_), y(y_), w(w_), gap(gap_), cursor(y_) {}
+    Rect Next(float h) { ... }
+    float Used() const { return cursor &gt; y ? cursor - gap - y : 0; }
+};</code></pre>
+</article>
+</section>
+<section class="api-header" id="anim">
+<h2><code>&lt;shadcn_vi/anim.hpp&gt;</code></h2>
+<p>shadcn-vi animation helpers: easing curves and small state holders driven by a frame time in milliseconds.</p>
+<article class="decl" id="anim-clamp01">
+<h3><a href="#anim-clamp01"><span class="ns">sv::anim::</span><code>Clamp01</code></a> <span class="kind">function</span></h3>
+<pre><code>constexpr float Clamp01(float t);</code></pre>
+</article>
+<article class="decl" id="anim-linear">
+<h3><a href="#anim-linear"><span class="ns">sv::anim::</span><code>Linear</code></a> <span class="kind">function</span></h3>
+<pre><code>constexpr float Linear(float t);</code></pre>
+</article>
+<article class="decl" id="anim-easeoutcubic">
+<h3><a href="#anim-easeoutcubic"><span class="ns">sv::anim::</span><code>EaseOutCubic</code></a> <span class="kind">function</span></h3>
+<pre><code>constexpr float EaseOutCubic(float t);</code></pre>
+</article>
+<article class="decl" id="anim-easeincubic">
+<h3><a href="#anim-easeincubic"><span class="ns">sv::anim::</span><code>EaseInCubic</code></a> <span class="kind">function</span></h3>
+<pre><code>constexpr float EaseInCubic(float t);</code></pre>
+</article>
+<article class="decl" id="anim-easeinoutcubic">
+<h3><a href="#anim-easeinoutcubic"><span class="ns">sv::anim::</span><code>EaseInOutCubic</code></a> <span class="kind">function</span></h3>
+<pre><code>constexpr float EaseInOutCubic(float t);</code></pre>
+</article>
+<article class="decl" id="anim-smoothstep">
+<h3><a href="#anim-smoothstep"><span class="ns">sv::anim::</span><code>Smoothstep</code></a> <span class="kind">function</span></h3>
+<pre><code>constexpr float Smoothstep(float t);</code></pre>
+</article>
+<article class="decl" id="anim-lerp">
+<h3><a href="#anim-lerp"><span class="ns">sv::anim::</span><code>Lerp</code></a> <span class="kind">function</span></h3>
+<pre><code>constexpr float Lerp(float a, float b, float t);</code></pre>
+</article>
+<article class="decl" id="anim-approach">
+<h3><a href="#anim-approach"><span class="ns">sv::anim::</span><code>Approach</code></a> <span class="kind">function</span></h3>
+<p>Moves <code>cur</code> toward <code>target</code> in a straight line that takes <code>durationMs</code> end to end.</p>
+<pre><code>inline float Approach(float cur, float target, float dtMs, float durationMs);</code></pre>
+</article>
+<article class="decl" id="anim-presence">
+<h3><a href="#anim-presence"><span class="ns">sv::anim::</span><code>Presence</code></a> <span class="kind">type</span></h3>
+<p>Shown / hidden with an enter and an exit transition (tailwindcss-animate&#x27;s fade-in + slide-in-from-top).</p>
+<pre><code>struct Presence {
+    float t = 0;          // 0 hidden .. 1 shown (linear time)
+    bool shown = false;
+
+    void Update(bool show, float dtMs, float enterMs = 200, float exitMs = 150) { ... }
+    bool Visible() const { return t &gt; 0; }
+    // Eased progress: ease-out on the way in, ease-in on the way out (so both start fast and land softly).
+    float Eased() const { return shown ? EaseOutCubic(t) : 1 - EaseInCubic(1 - t); }
+    float Opacity() const { return Eased(); }
+    // A slide of `px` that is 0 when fully shown.
+    float Slide(float px) const { return (1 - Eased()) * px; }
+};</code></pre>
+</article>
+<article class="decl" id="anim-tween">
+<h3><a href="#anim-tween"><span class="ns">sv::anim::</span><code>Tween</code></a> <span class="kind">type</span></h3>
+<p>Follows a moving value smoothly (exponential, <code>timeMs</code> to cover ~63% of a jump).</p>
+<pre><code>struct Tween {
+    float value = 0;
+    bool started = false;
+    float Update(float target, float dtMs, float timeMs = 90) { ... }
+};</code></pre>
+</article>
+<article class="decl" id="anim-frameclock">
+<h3><a href="#anim-frameclock"><span class="ns">sv::anim::</span><code>FrameClock</code></a> <span class="kind">type</span></h3>
+<p>Milliseconds since the previous Tick (16 on the first, clamped to 0..100 so a hitch does not jump animations).</p>
+<pre><code>class FrameClock {
+    float Tick() { ... }
+};</code></pre>
+</article>
+</section>
+<section class="api-header" id="text-dwrite">
+<h2><code>&lt;shadcn_vi/text_dwrite.hpp&gt;</code></h2>
+<p>shadcn-vi&#x27;s text fallback for Windows: strings the engine&#x27;s fonts cannot draw (see NeedsFallback) are laid out with DirectWrite (with the system&#x27;s font fallback: Japanese, Korean, Chinese, Cyrillic, Greek, Thai, Arabic, ...), drawn white by Direct2D into a WIC bitmap at 2x, and saved as PNG for texture_load. All of that runs on one worker thread; Get only queues. Records are kept by a hash of (text, face, size), so a string is rendered and loaded once.</p>
+<pre><code>sv::DWriteText text;
+text.SetCacheDir(cacheDir / &quot;text&quot;);
+ui.SetTextFallback(&amp;text);</code></pre>
+<p>...</p>
+<pre><code>ui.Shutdown();   // at unload: joins the worker</code></pre>
+<article class="decl" id="text-dwrite-dwritetext">
+<h3><a href="#text-dwrite-dwritetext"><span class="ns">sv::</span><code>DWriteText</code></a> <span class="kind">type</span></h3>
+<pre><code>class DWriteText final : public TextFallback {
+    DWriteText() = default;
+    ~DWriteText() override { Shutdown(); }
+    DWriteText(const DWriteText&amp;) = delete;
+    DWriteText&amp; operator=(const DWriteText&amp;) = delete;
+
+    // Where the PNGs go (created if missing). Call before the first Get.
+    void SetCacheDir(const std::filesystem::path&amp; dir) { ... }
+
+    int maxRecords = 1024;   // strings it will take in a session
+
+    const FallbackText* Get(std::string_view s, int font, float emPx) override { ... }
+
+    // Waits until every queued string is done (previews and tests).
+    void Flush() { ... }
+
+    void Shutdown() override { ... }
+};</code></pre>
+</article>
+</section>
+<section class="api-header" id="backend-shvi">
+<h2><code>&lt;shadcn_vi/backend_shvi.hpp&gt;</code></h2>
+<p>shadcn-vi&#x27;s backend for ScriptHook VI (SDK 0.4.0): UI_DRAW_RECT, UI_DRAW_TEXT, draw_image and texture_load. Script fiber / tick callbacks only (the draw calls run on the game thread).</p>
+<article class="decl" id="backend-shvi-shvibackend">
+<h3><a href="#backend-shvi-shvibackend"><span class="ns">sv::</span><code>ShviBackend</code></a> <span class="kind">type</span></h3>
+<pre><code>class ShviBackend final : public Backend {
+    void Rect(float x, float y, float w, float h, Color rgba) override { ... }
+    void Text(const char* utf8, float x, float y, float scale, int font, Color rgba, int align) override { ... }
+    void Image(std::uint32_t id, float x, float y, float w, float h, Color rgba) override { ... }
+    float TextWidth(std::string_view s, float scale, int font) override { ... }
+    bool TextureLoad(const char* path, std::uint32_t* id) override { return shvi::texture_load(path, id) == SHVI_OK; }
+
+    shvi::ui::Style&amp; style() { return style_; }   // textHeight / aspect used for measuring
+};</code></pre>
+</article>
+</section>
+<section class="api-header" id="backend-gdiplus">
+<h2><code>&lt;shadcn_vi/backend_gdiplus.hpp&gt;</code></h2>
+<p>shadcn-vi&#x27;s preview backend: draws into a 32-bit bitmap with GDI+ (Windows) and saves it as a PNG, so layouts can be looked at without the game. It mirrors the engine&#x27;s contract: text is sized by its full line (ascent + descent) with the line&#x27;s top at y, in Segoe UI / Segoe UI Bold / Bahnschrift; images are tinted by multiplying; widths for layout come from the SDK&#x27;s advance table (shvi/ui.hpp), as in game.</p>
+<article class="decl" id="backend-gdiplus-gdiplusbackend">
+<h3><a href="#backend-gdiplus-gdiplusbackend"><span class="ns">sv::</span><code>GdiplusBackend</code></a> <span class="kind">type</span></h3>
+<pre><code>class GdiplusBackend final : public Backend {
+    GdiplusBackend(int width, int height)
+        : w_(width), h_(height), bmp_(width, height, PixelFormat32bppPARGB), g_(&amp;bmp_) { ... }
+
+    Gdiplus::Bitmap&amp; bitmap() { return bmp_; }
+    Gdiplus::Graphics&amp; graphics() { return g_; }
+
+    void Rect(float x, float y, float w, float h, Color c) override { ... }
+
+    void Text(const char* utf8, float x, float y, float scale, int font, Color c, int align) override { ... }
+
+    void Image(std::uint32_t id, float x, float y, float w, float h, Color c) override { ... }
+
+    float TextWidth(std::string_view s, float scale, int font) override { ... }
+
+    bool TextureLoad(const char* path, std::uint32_t* id) override { ... }
+
+    // Real width of the text as GDI+ lays it out, in screen widths (to check the SDK&#x27;s table against).
+    float MeasuredWidth(const char* utf8, float scale, int font) { ... }
+
+    // The whole image, or (crop.w &gt; 0) the part of it in crop (px).
+    bool SavePng(const std::wstring&amp; path, shadcn_vi::Rect crop = { ... }
+
+    static std::wstring Wide(const char* s) { ... }
+};</code></pre>
+</article>
+<article class="decl" id="backend-gdiplus-gdiplussession">
+<h3><a href="#backend-gdiplus-gdiplussession"><span class="ns">sv::</span><code>GdiplusSession</code></a> <span class="kind">type</span></h3>
+<p>GDI+ must be started before a GdiplusBackend is made and stopped after.</p>
+<pre><code>class GdiplusSession {
+    GdiplusSession() { Gdiplus::GdiplusStartup(&amp;token_, &amp;input_, nullptr); }
+    ~GdiplusSession() { Gdiplus::GdiplusShutdown(token_); }
+};</code></pre>
+</article>
+</section>
+<section class="api-header" id="controls">
+<h2><code>&lt;shadcn_vi/controls.hpp&gt;</code></h2>
+<p>shadcn-vi interactive controls: Button (+ Button Group), Checkbox, Switch, Radio Group, Toggle (+ Toggle Group), Slider (+ range), Input, Input Group, Input OTP, Textarea, Tabs, Accordion, Collapsible, Pagination, Breadcrumb, Item, Carousel, Resizable, Scroll Area and Sidebar.</p>
+<p>Each takes the Ctx (input.hpp), an ID label (unique among its siblings; &quot;##suffix&quot; disambiguates equal labels) and state the caller owns (bool&amp; checked, int&amp; selected, TextState&amp; ...). They return what happened this frame.</p>
+<article class="decl" id="controls-clamp">
+<h3><a href="#controls-clamp"><span class="ns">sv::detail::</span><code>Clamp</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float Clamp(float v, float lo, float hi);</code></pre>
+</article>
+<article class="decl" id="controls-ms">
+<h3><a href="#controls-ms"><span class="ns">sv::detail::</span><code>Ms</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float Ms(double t);</code></pre>
+</article>
+<article class="decl" id="controls-careton">
+<h3><a href="#controls-careton"><span class="ns">sv::detail::</span><code>CaretOn</code></a> <span class="kind">function</span></h3>
+<pre><code>inline bool CaretOn(const Ctx&amp; c);</code></pre>
+</article>
+<article class="decl" id="controls-button">
+<h3><a href="#controls-button"><span class="ns">sv::</span><code>Button</code></a> <span class="kind">function</span></h3>
+<p>The interactive Button: focus, hover and press drive the drawn states, and the focus ring shows when focus came from the keyboard / pad. Returns true when activated. <code>id</code> defaults to the label (or icon).</p>
+<pre><code>inline bool Button(Ctx&amp; c, Rect r, ButtonProps p, std::string_view id =;</code></pre>
+</article>
+<article class="decl" id="controls-button-2">
+<h3><a href="#controls-button-2"><span class="ns">sv::</span><code>Button</code></a> <span class="kind">function</span></h3>
+<pre><code>inline bool Button(Ctx&amp; c, Vec2 pos, const ButtonProps&amp; p, std::string_view id =;</code></pre>
+</article>
+<article class="decl" id="controls-buttongroup">
+<h3><a href="#controls-buttongroup"><span class="ns">sv::</span><code>ButtonGroup</code></a> <span class="kind">function</span></h3>
+<p>Buttons joined edge to edge: only the ends are rounded and neighbours share a border. Returns the index activated.</p>
+<pre><code>inline int ButtonGroup(Ctx&amp; c, Vec2 pos, std::span&lt;const ButtonProps&gt; buttons, bool vertical = false);</code></pre>
+</article>
+<article class="decl" id="controls-checkboxprops">
+<h3><a href="#controls-checkboxprops"><span class="ns">sv::</span><code>CheckboxProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct CheckboxProps {
+    std::string_view description;   // muted, under the label
+    bool disabled = false, invalid = false;
+};</code></pre>
+</article>
+<article class="decl" id="controls-checkbox">
+<h3><a href="#controls-checkbox"><span class="ns">sv::</span><code>Checkbox</code></a> <span class="kind">function</span></h3>
+<p>size-4 rounded-[4px] border-input (dark: bg-input/30); checked: bg-primary with a check. The label (text-sm font-medium leading-none) sits 12 px right of it (gap-3). Returns true when it toggled.</p>
+<pre><code>inline bool Checkbox(Ctx&amp; c, Vec2 pos, std::string_view label, bool&amp; checked, const CheckboxProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="controls-switch">
+<h3><a href="#controls-switch"><span class="ns">sv::</span><code>Switch</code></a> <span class="kind">function</span></h3>
+<p>h-[1.15rem] w-8 rounded-full; on: bg-primary, off: bg-input (dark: input/80); a size-4 thumb (bg-background; dark: foreground off, primary-foreground on). The label sits 8 px right. Returns true when it toggled.</p>
+<pre><code>inline bool Switch(Ctx&amp; c, Vec2 pos, std::string_view label, bool&amp; on, bool disabled = false);</code></pre>
+</article>
+<article class="decl" id="controls-radiogroupprops">
+<h3><a href="#controls-radiogroupprops"><span class="ns">sv::</span><code>RadioGroupProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct RadioGroupProps {
+    bool vertical = true;
+    float gap = 12;                 // gap-3
+    bool disabled = false;
+};</code></pre>
+</article>
+<article class="decl" id="controls-radiogroup">
+<h3><a href="#controls-radiogroup"><span class="ns">sv::</span><code>RadioGroup</code></a> <span class="kind">function</span></h3>
+<p>Each option a size-4 circle (border-input; dark: bg-input/30) with a size-2 primary dot when selected, its label 8 px right. Each option takes focus (arrows / d-pad move between them); Enter / Cross selects. Returns true on change.</p>
+<pre><code>inline bool RadioGroup(Ctx&amp; c, std::string_view id, Vec2 pos, std::span&lt;const std::string_view&gt; options, int&amp; selected, const RadioGroupProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="controls-togglevariant">
+<h3><a href="#controls-togglevariant"><span class="ns">sv::</span><code>ToggleVariant</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class ToggleVariant { Default, Outline };</code></pre>
+</article>
+<article class="decl" id="controls-toggleprops">
+<h3><a href="#controls-toggleprops"><span class="ns">sv::</span><code>ToggleProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct ToggleProps {
+    std::string_view label;
+    std::string_view icon;
+    ToggleVariant variant = ToggleVariant::Default;
+    ButtonSize size = ButtonSize::Default;   // Sm h-8, Default h-9, Lg h-10
+    bool disabled = false;
+    unsigned corners = Ui::kAll, sides = 15;
+};</code></pre>
+</article>
+<article class="decl" id="controls-togglewidth">
+<h3><a href="#controls-togglewidth"><span class="ns">sv::</span><code>ToggleWidth</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float ToggleWidth(Ui&amp; ui, const ToggleProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="controls-drawtoggle">
+<h3><a href="#controls-drawtoggle"><span class="ns">sv::</span><code>DrawToggle</code></a> <span class="kind">function</span></h3>
+<p>Draws a toggle in r (no input).</p>
+<pre><code>inline void DrawToggle(Ui&amp; ui, Rect r, const ToggleProps&amp; p, bool on, bool hover, bool focusRing);</code></pre>
+</article>
+<article class="decl" id="controls-toggle">
+<h3><a href="#controls-toggle"><span class="ns">sv::</span><code>Toggle</code></a> <span class="kind">function</span></h3>
+<pre><code>inline bool Toggle(Ctx&amp; c, Vec2 pos, std::string_view id, const ToggleProps&amp; p, bool&amp; on);</code></pre>
+</article>
+<article class="decl" id="controls-toggleitem">
+<h3><a href="#controls-toggleitem"><span class="ns">sv::</span><code>ToggleItem</code></a> <span class="kind">type</span></h3>
+<pre><code>struct ToggleItem {
+    std::string_view label;
+    std::string_view icon;
+};</code></pre>
+</article>
+<article class="decl" id="controls-togglegroup">
+<h3><a href="#controls-togglegroup"><span class="ns">sv::</span><code>ToggleGroup</code></a> <span class="kind">function</span></h3>
+<p>Items joined like a Button Group (outline) or spaced (default). <code>mask</code> has bit i set when item i is on; with multiple = false at most one is. Returns true on change.</p>
+<pre><code>inline bool ToggleGroup(Ctx&amp; c, std::string_view id, Vec2 pos, std::span&lt;const ToggleItem&gt; items, unsigned&amp; mask, bool multiple = false, ToggleVariant variant = ToggleVariant::Outline, ButtonSize size = ButtonSize::Default);</code></pre>
+</article>
+<article class="decl" id="controls-sliderrange">
+<h3><a href="#controls-sliderrange"><span class="ns">sv::</span><code>SliderRange</code></a> <span class="kind">type</span></h3>
+<pre><code>struct SliderRange {
+    float min = 0, max = 100, step = 1;
+    bool disabled = false;
+};</code></pre>
+</article>
+<article class="decl" id="controls-step">
+<h3><a href="#controls-step"><span class="ns">sv::detail::</span><code>Step</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float Step(float v, const SliderRange&amp; r, float steps);</code></pre>
+</article>
+<article class="decl" id="controls-sliderinput">
+<h3><a href="#controls-sliderinput"><span class="ns">sv::detail::</span><code>SliderInput</code></a> <span class="kind">function</span></h3>
+<p>Keys on a focused thumb; the pointer drags it. Returns true when v changed.</p>
+<pre><code>inline bool SliderInput(Ctx&amp; c, Id id, const ItemState&amp; s, Rect track, float&amp; v, const SliderRange&amp; rg, float thumb);</code></pre>
+</article>
+<article class="decl" id="controls-slider">
+<h3><a href="#controls-slider"><span class="ns">sv::</span><code>Slider</code></a> <span class="kind">function</span></h3>
+<p>Slider: track h-1.5 bg-muted, range bg-primary, thumb size-4 (white, border-primary, ring-4 ring-ring/50 when focused). Left / Right (and Down / Up) step, Page Up / Down step by 10, Home / End jump. Returns true on change.</p>
+<pre><code>inline bool Slider(Ctx&amp; c, std::string_view id, Rect r, float&amp; value, const SliderRange&amp; rg =;</code></pre>
+</article>
+<article class="decl" id="controls-rangeslider">
+<h3><a href="#controls-rangeslider"><span class="ns">sv::</span><code>RangeSlider</code></a> <span class="kind">function</span></h3>
+<p>Two thumbs (each takes focus); the range between them is filled. lo &lt;= hi is kept.</p>
+<pre><code>inline bool RangeSlider(Ctx&amp; c, std::string_view id, Rect r, float&amp; lo, float&amp; hi, const SliderRange&amp; rg =;</code></pre>
+</article>
+<article class="decl" id="controls-inputprops">
+<h3><a href="#controls-inputprops"><span class="ns">sv::</span><code>InputProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct InputProps {
+    std::string_view placeholder;
+    bool password = false;
+    bool disabled = false, invalid = false;
+    std::size_t maxChars = 0;
+    bool bare = false;              // no border or background (inside an Input Group)
+    float padLeft = 12, padRight = 12;
+    Type type = text::sm;
+    bool digitsOnly = false;
+    std::uint32_t extraFlags = 0;   // e.g. kWantsUpDown: a Command&#x27;s input moves its list
+};</code></pre>
+</article>
+<article class="decl" id="controls-inputresult">
+<h3><a href="#controls-inputresult"><span class="ns">sv::</span><code>InputResult</code></a> <span class="kind">type</span></h3>
+<pre><code>struct InputResult {
+    bool changed = false;     // the text changed
+    bool submitted = false;   // Enter
+    bool focused = false;
+    ItemState item;
+};</code></pre>
+</article>
+<article class="decl" id="controls-fieldtext">
+<h3><a href="#controls-fieldtext"><span class="ns">sv::detail::</span><code>FieldText</code></a> <span class="kind">function</span></h3>
+<p>The single-line text of a field in <code>area</code>: scrolled so the caret shows, selection, caret, placeholder.</p>
+<pre><code>inline void FieldText(Ctx&amp; c, Rect area, TextState&amp; st, bool focused, std::string_view placeholder, bool password, Type ty);</code></pre>
+</article>
+<article class="decl" id="controls-fieldframe">
+<h3><a href="#controls-fieldframe"><span class="ns">sv::detail::</span><code>FieldFrame</code></a> <span class="kind">function</span></h3>
+<pre><code>inline void FieldFrame(Ctx&amp; c, Rect r, const ItemState&amp; s, bool invalid, unsigned corners = Ui::kAll);</code></pre>
+</article>
+<article class="decl" id="controls-textinput">
+<h3><a href="#controls-textinput"><span class="ns">sv::</span><code>TextInput</code></a> <span class="kind">function</span></h3>
+<p>TextInput (shadcn&#x27;s Input; the name Input is the per-frame input struct): h-9 rounded-md border-input px-3 text-sm (dark: bg-input/30); focus: border-ring ring-[3px] ring-ring/50; aria-invalid: border-destructive. Left / Right move the caret (Ctrl: by word, Shift: select), Home / End, Backspace / Delete, Ctrl+A; Enter submits. Typed text comes from Input::text.</p>
+<pre><code>inline InputResult TextInput(Ctx&amp; c, std::string_view id, Rect r, TextState&amp; st, const InputProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="controls-inputgroupprops">
+<h3><a href="#controls-inputgroupprops"><span class="ns">sv::</span><code>InputGroupProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct InputGroupProps {
+    std::string_view leadingIcon;   // InputGroupAddon align=&quot;inline-start&quot; with an icon (&quot;search&quot;)
+    std::string_view leadingText;   // or text (&quot;https://&quot;)
+    std::string_view trailingText;  // InputGroupText at the end (&quot;12 results&quot;)
+    std::string_view trailingButton;// an InputGroupButton (ghost xs) at the end; its activation is in `buttonClicked`
+    InputProps input;
+};</code></pre>
+</article>
+<article class="decl" id="controls-inputgroupresult">
+<h3><a href="#controls-inputgroupresult"><span class="ns">sv::</span><code>InputGroupResult</code></a> <span class="kind">type</span></h3>
+<pre><code>struct InputGroupResult : InputResult {
+    bool buttonClicked = false;
+};</code></pre>
+</article>
+<article class="decl" id="controls-inputgroup">
+<h3><a href="#controls-inputgroup"><span class="ns">sv::</span><code>InputGroup</code></a> <span class="kind">function</span></h3>
+<p>One bordered field holding addons and a bare Input; the ring shows while the input has focus.</p>
+<pre><code>inline InputGroupResult InputGroup(Ctx&amp; c, std::string_view id, Rect r, TextState&amp; st, const InputGroupProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="controls-inputotp">
+<h3><a href="#controls-inputotp"><span class="ns">sv::</span><code>InputOTP</code></a> <span class="kind">function</span></h3>
+<p>One-time code: <code>length</code> slots (h-9 w-9, border-y border-r, the group&#x27;s ends rounded) in groups of <code>groupSize</code> with a minus between groups. Digits only; the active slot shows the ring and a caret. Returns true when it changed.</p>
+<pre><code>inline bool InputOTP(Ctx&amp; c, std::string_view id, Vec2 pos, std::string&amp; code, int length = 6, int groupSize = 3);</code></pre>
+</article>
+<article class="decl" id="controls-visualline">
+<h3><a href="#controls-visualline"><span class="ns">sv::detail::</span><code>VisualLine</code></a> <span class="kind">type</span></h3>
+<pre><code>struct VisualLine {
+    std::size_t start, end;   // bytes; end excludes the &#x27;\n&#x27; or the space it broke at
+};</code></pre>
+</article>
+<article class="decl" id="controls-layoutlines">
+<h3><a href="#controls-layoutlines"><span class="ns">sv::detail::</span><code>LayoutLines</code></a> <span class="kind">function</span></h3>
+<pre><code>inline std::vector&lt;VisualLine&gt; LayoutLines(Ui&amp; ui, const std::string&amp; s, float width, Type ty);</code></pre>
+</article>
+<article class="decl" id="controls-textareaprops">
+<h3><a href="#controls-textareaprops"><span class="ns">sv::</span><code>TextareaProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct TextareaProps {
+    std::string_view placeholder;
+    bool disabled = false, invalid = false;
+    std::size_t maxChars = 0;
+};</code></pre>
+</article>
+<article class="decl" id="controls-textarea">
+<h3><a href="#controls-textarea"><span class="ns">sv::</span><code>Textarea</code></a> <span class="kind">function</span></h3>
+<p>Textarea: min-h-16 rounded-md border-input px-3 py-2 text-sm, wrapping at spaces. Enter types a newline; Up / Down move between lines (and leave the field from its first / last line, for a pad); Tab leaves it.</p>
+<pre><code>inline InputResult Textarea(Ctx&amp; c, std::string_view id, Rect r, TextState&amp; st, const TextareaProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="controls-tabs">
+<h3><a href="#controls-tabs"><span class="ns">sv::</span><code>Tabs</code></a> <span class="kind">function</span></h3>
+<p>TabsList: bg-muted h-9 rounded-lg p-[3px]; each trigger flex-1, rounded-md text-sm font-medium; the active one bg-background (dark: bg-input/30 with border-input) and a shadow. Focus selects (Radix&#x27;s automatic activation), so Left / Right walk the tabs. <code>width</code> 0: fit the labels. Returns true on change.</p>
+<pre><code>inline bool Tabs(Ctx&amp; c, std::string_view id, Vec2 pos, std::span&lt;const std::string_view&gt; tabs, int&amp; selected, float width = 0);</code></pre>
+</article>
+<article class="decl" id="controls-accordionitem">
+<h3><a href="#controls-accordionitem"><span class="ns">sv::</span><code>AccordionItem</code></a> <span class="kind">type</span></h3>
+<pre><code>struct AccordionItem {
+    std::string_view title;
+    std::string_view content;
+};</code></pre>
+</article>
+<article class="decl" id="controls-accordion">
+<h3><a href="#controls-accordion"><span class="ns">sv::</span><code>Accordion</code></a> <span class="kind">function</span></h3>
+<p>Items with border-b; a trigger (py-4 text-sm font-medium, chevron-down turning up when open) and its content (pb-4 text-sm). One item open at a time (<code>open</code> -1: none); Enter / Cross toggles. Lines appear as the item opens (no clipping in the engine). Returns the height used.</p>
+<pre><code>inline float Accordion(Ctx&amp; c, std::string_view id, Rect r, std::span&lt;const AccordionItem&gt; items, int&amp; open);</code></pre>
+</article>
+<article class="decl" id="controls-collapsible">
+<h3><a href="#controls-collapsible"><span class="ns">sv::</span><code>Collapsible</code></a> <span class="kind">function</span></h3>
+<p>A header row (text-sm font-semibold) with a ghost icon button (chevrons-up-down) that opens and closes it. The caller draws the content when <code>open</code>. Returns true when it toggled.</p>
+<pre><code>inline bool Collapsible(Ctx&amp; c, std::string_view id, Rect header, std::string_view title, bool&amp; open);</code></pre>
+</article>
+<article class="decl" id="controls-pagination">
+<h3><a href="#controls-pagination"><span class="ns">sv::</span><code>Pagination</code></a> <span class="kind">function</span></h3>
+<p>Previous, page numbers (the current one outlined), ellipses, Next, centred on pos.x. <code>page</code> is 0-based. Returns true on change.</p>
+<pre><code>inline bool Pagination(Ctx&amp; c, std::string_view id, Vec2 center, int pages, int&amp; page);</code></pre>
+</article>
+<article class="decl" id="controls-breadcrumb">
+<h3><a href="#controls-breadcrumb"><span class="ns">sv::</span><code>Breadcrumb</code></a> <span class="kind">function</span></h3>
+<p>Links (text-sm muted, hover foreground) separated by chevron-right, the last one the current page (foreground). An item &quot;...&quot; draws BreadcrumbEllipsis. Returns the index of the link activated, or -1.</p>
+<pre><code>inline int Breadcrumb(Ctx&amp; c, std::string_view id, Vec2 pos, std::span&lt;const std::string_view&gt; items);</code></pre>
+</article>
+<article class="decl" id="controls-itemvariant">
+<h3><a href="#controls-itemvariant"><span class="ns">sv::</span><code>ItemVariant</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class ItemVariant { Default, Outline, Muted };</code></pre>
+</article>
+<article class="decl" id="controls-itemprops">
+<h3><a href="#controls-itemprops"><span class="ns">sv::</span><code>ItemProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct ItemProps {
+    ItemVariant variant = ItemVariant::Outline;
+    bool compact = false;               // size=&quot;sm&quot;: py-3 px-4 gap-2.5
+    std::string_view icon;              // ItemMedia variant=&quot;icon&quot;: size-8 rounded-sm border bg-muted
+    Texture image;                      // ItemMedia variant=&quot;image&quot;: size-10 rounded-sm
+    std::string_view title, description;
+    std::string_view action;            // an outline sm button label at the end
+    bool chevron = false;               // a chevron-right at the end (a link item)
+};</code></pre>
+</article>
+<article class="decl" id="controls-itemheight">
+<h3><a href="#controls-itemheight"><span class="ns">sv::</span><code>ItemHeight</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float ItemHeight(const ItemProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="controls-item">
+<h3><a href="#controls-item"><span class="ns">sv::</span><code>Item</code></a> <span class="kind">function</span></h3>
+<p>flex items-center rounded-md border text-sm gap-4 p-4: media, title (font-medium) and description (muted), actions. The whole item takes focus and activates. Returns its state.</p>
+<pre><code>inline ItemState Item(Ctx&amp; c, std::string_view id, Rect r, const ItemProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="controls-carouselprops">
+<h3><a href="#controls-carouselprops"><span class="ns">sv::</span><code>CarouselProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct CarouselProps {
+    int perView = 1;                // slides shown at once
+    float gap = 16;
+    bool arrows = true;             // the outline round prev / next buttons outside the viewport (-left-12, -right-12)
+    bool dots = false;
+};</code></pre>
+</article>
+<article class="decl" id="controls-carousel">
+<h3><a href="#controls-carousel"><span class="ns">sv::</span><code>Carousel</code></a> <span class="kind">function</span></h3>
+<p>Slides side by side in <code>viewport</code>, <code>index</code> the first shown. Left / Right on the focused viewport (or the arrows) move it; the slides cross-fade (the engine cannot clip a sliding strip). draw(ui, rect, i) draws slide i. Returns true on change.</p>
+<pre><code>inline bool Carousel(Ctx&amp; c, std::string_view id, Rect viewport, int count, int&amp; index, const std::function&lt;void(Ui&amp;, Rect, int)&gt;&amp; draw, const CarouselProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="controls-resizableprops">
+<h3><a href="#controls-resizableprops"><span class="ns">sv::</span><code>ResizableProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct ResizableProps {
+    bool vertical = false;          // panels stacked (the handle is horizontal)
+    float min = 0.15f, max = 0.85f; // the first panel&#x27;s share
+    bool withHandle = true;         // the grip (h-4 w-3 rounded-xs border bg-border)
+    bool border = true;             // rounded-lg border round the group
+};</code></pre>
+</article>
+<article class="decl" id="controls-resizableresult">
+<h3><a href="#controls-resizableresult"><span class="ns">sv::</span><code>ResizableResult</code></a> <span class="kind">type</span></h3>
+<pre><code>struct ResizableResult {
+    Rect first, second;
+    ItemState handle;
+    bool changed = false;
+};</code></pre>
+</article>
+<article class="decl" id="controls-resizable">
+<h3><a href="#controls-resizable"><span class="ns">sv::</span><code>Resizable</code></a> <span class="kind">function</span></h3>
+<p>Two panels split at <code>split</code> (0..1) with a handle between. Without a pointer the handle is a focusable item: Left / Right (Up / Down when vertical) move it by 5 %, Home / End to the limits; a pointer drags it.</p>
+<pre><code>inline ResizableResult Resizable(Ctx&amp; c, std::string_view id, Rect r, float&amp; split, const ResizableProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="controls-scrollstate">
+<h3><a href="#controls-scrollstate"><span class="ns">sv::</span><code>ScrollState</code></a> <span class="kind">type</span></h3>
+<pre><code>struct ScrollState {
+    int top = 0;        // first row shown
+    int cursor = 0;     // the highlighted row
+};</code></pre>
+</article>
+<article class="decl" id="controls-scrollarea">
+<h3><a href="#controls-scrollarea"><span class="ns">sv::</span><code>ScrollArea</code></a> <span class="kind">function</span></h3>
+<p>A list of <code>count</code> rows of rowH in r, scrolled by whole rows (the engine cannot clip: only rows that fit are drawn, the rest are culled). The focused list takes Up / Down / Page Up / Down / Home / End (and gives Up / Down back at its ends); the wheel scrolls. A thin scrollbar shows when it overflows. draw(ui, rowRect, i, isCursor). Returns the row activated, or -1.</p>
+<pre><code>inline int ScrollArea(Ctx&amp; c, std::string_view id, Rect r, int count, float rowH, ScrollState&amp; st, const std::function&lt;void(Ui&amp;, Rect, int, bool)&gt;&amp; draw);</code></pre>
+</article>
+<article class="decl" id="controls-sidebaritem">
+<h3><a href="#controls-sidebaritem"><span class="ns">sv::</span><code>SidebarItem</code></a> <span class="kind">type</span></h3>
+<pre><code>struct SidebarItem {
+    std::string_view icon, label;
+    std::string_view badge;             // SidebarMenuBadge (a count)
+};</code></pre>
+</article>
+<article class="decl" id="controls-sidebargroup">
+<h3><a href="#controls-sidebargroup"><span class="ns">sv::</span><code>SidebarGroup</code></a> <span class="kind">type</span></h3>
+<pre><code>struct SidebarGroup {
+    std::string_view label;             // SidebarGroupLabel (text-xs font-medium, sidebar-foreground/70)
+    std::span&lt;const SidebarItem&gt; items;
+};</code></pre>
+</article>
+<article class="decl" id="controls-sidebarprops">
+<h3><a href="#controls-sidebarprops"><span class="ns">sv::</span><code>SidebarProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct SidebarProps {
+    std::string_view title, subtitle;   // the header&#x27;s SidebarMenuButton size=&quot;lg&quot; (a logo tile and two lines)
+    std::string_view logoIcon = &quot;gamepad&quot;;
+    std::span&lt;const SidebarGroup&gt; groups;
+    std::string_view userName, userDetail; // the footer (avatar, name, detail, chevrons-up-down)
+    bool collapsed = false;             // collapsible=&quot;icon&quot;: 48 px wide, icons only
+};</code></pre>
+</article>
+<article class="decl" id="controls-ksidebarwidth-ksidebariconwidth">
+<h3><a href="#controls-ksidebarwidth-ksidebariconwidth"><span class="ns">sv::</span><code>kSidebarWidth, kSidebarIconWidth</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr float kSidebarWidth = 256, kSidebarIconWidth = 48;</code></pre>
+</article>
+<article class="decl" id="controls-sidebar">
+<h3><a href="#controls-sidebar"><span class="ns">sv::</span><code>Sidebar</code></a> <span class="kind">function</span></h3>
+<p>bg-sidebar border-r; items h-8 rounded-md p-2 gap-2 text-sm, the active one bg-sidebar-accent font-medium. Each item takes focus. <code>active</code> is the flat index of the current item. Returns the index activated, or -1.</p>
+<pre><code>inline int Sidebar(Ctx&amp; c, std::string_view id, Rect r, const SidebarProps&amp; p, int&amp; active);</code></pre>
+</article>
+</section>
+<section class="api-header" id="data">
+<h2><code>&lt;shadcn_vi/data.hpp&gt;</code></h2>
+<p>shadcn-vi data components: dates (Calendar, Date Picker), Data Table (sorting, filtering, selection, pagination) and Charts (bar, line, area) with shadcn&#x27;s chart tooltip.</p>
+<article class="decl" id="data-date">
+<h3><a href="#data-date"><span class="ns">sv::</span><code>Date</code></a> <span class="kind">type</span></h3>
+<pre><code>struct Date {
+    int y = 0, m = 0, d = 0;   // m 1..12, d 1..31; all 0: no date
+    constexpr bool Valid() const { return m &gt;= 1 &amp;&amp; m &lt;= 12 &amp;&amp; d &gt;= 1; }
+    constexpr auto operator&lt;=&gt;(const Date&amp;) const = default;
+};</code></pre>
+</article>
+<article class="decl" id="data-isleapyear">
+<h3><a href="#data-isleapyear"><span class="ns">sv::</span><code>IsLeapYear</code></a> <span class="kind">function</span></h3>
+<pre><code>constexpr bool IsLeapYear(int y);</code></pre>
+</article>
+<article class="decl" id="data-daysinmonth">
+<h3><a href="#data-daysinmonth"><span class="ns">sv::</span><code>DaysInMonth</code></a> <span class="kind">function</span></h3>
+<pre><code>constexpr int DaysInMonth(int y, int m);</code></pre>
+</article>
+<article class="decl" id="data-daysfromcivil">
+<h3><a href="#data-daysfromcivil"><span class="ns">sv::</span><code>DaysFromCivil</code></a> <span class="kind">function</span></h3>
+<p>Days since 1970-01-01 (proleptic Gregorian; Howard Hinnant&#x27;s days_from_civil).</p>
+<pre><code>constexpr long DaysFromCivil(Date dt);</code></pre>
+</article>
+<article class="decl" id="data-civilfromdays">
+<h3><a href="#data-civilfromdays"><span class="ns">sv::</span><code>CivilFromDays</code></a> <span class="kind">function</span></h3>
+<pre><code>constexpr Date CivilFromDays(long z);</code></pre>
+</article>
+<article class="decl" id="data-weekday">
+<h3><a href="#data-weekday"><span class="ns">sv::</span><code>Weekday</code></a> <span class="kind">function</span></h3>
+<p>0 = Sunday ... 6 = Saturday.</p>
+<pre><code>constexpr int Weekday(Date dt);</code></pre>
+</article>
+<article class="decl" id="data-adddays">
+<h3><a href="#data-adddays"><span class="ns">sv::</span><code>AddDays</code></a> <span class="kind">function</span></h3>
+<pre><code>constexpr Date AddDays(Date dt, int n);</code></pre>
+</article>
+<article class="decl" id="data-addmonths">
+<h3><a href="#data-addmonths"><span class="ns">sv::</span><code>AddMonths</code></a> <span class="kind">function</span></h3>
+<p>Months later (or earlier), the day clamped to the month&#x27;s length (Jan 31 + 1 month = Feb 28 / 29).</p>
+<pre><code>constexpr Date AddMonths(Date dt, int n);</code></pre>
+</article>
+<article class="decl" id="data-kmonthnames">
+<h3><a href="#data-kmonthnames"><span class="ns">sv::</span><code>kMonthNames</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr std::string_view kMonthNames[] = {&quot;January&quot;, &quot;February&quot;, &quot;March&quot;, &quot;April&quot;, &quot;May&quot;, &quot;June&quot;,
+&quot;July&quot;, &quot;August&quot;, &quot;September&quot;, &quot;October&quot;, &quot;November&quot;, &quot;December&quot;};</code></pre>
+</article>
+<article class="decl" id="data-kweekdayshort">
+<h3><a href="#data-kweekdayshort"><span class="ns">sv::</span><code>kWeekdayShort</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr std::string_view kWeekdayShort[] = {&quot;Su&quot;, &quot;Mo&quot;, &quot;Tu&quot;, &quot;We&quot;, &quot;Th&quot;, &quot;Fr&quot;, &quot;Sa&quot;};</code></pre>
+</article>
+<article class="decl" id="data-formatdate">
+<h3><a href="#data-formatdate"><span class="ns">sv::</span><code>FormatDate</code></a> <span class="kind">function</span></h3>
+<p>&quot;June 1st, 2025&quot; (date-fns &quot;PPP&quot;).</p>
+<pre><code>inline std::string FormatDate(Date dt);</code></pre>
+</article>
+<article class="decl" id="data-calendarmode">
+<h3><a href="#data-calendarmode"><span class="ns">sv::</span><code>CalendarMode</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class CalendarMode { Single, Range };</code></pre>
+</article>
+<article class="decl" id="data-calendarstate">
+<h3><a href="#data-calendarstate"><span class="ns">sv::</span><code>CalendarState</code></a> <span class="kind">type</span></h3>
+<pre><code>struct CalendarState {
+    Date month;                 // any day of the month shown
+    Date cursor;                // the day the keys are on
+    Date selected;              // Single
+    Date rangeStart, rangeEnd;  // Range
+};</code></pre>
+</article>
+<article class="decl" id="data-calendarprops">
+<h3><a href="#data-calendarprops"><span class="ns">sv::</span><code>CalendarProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct CalendarProps {
+    CalendarMode mode = CalendarMode::Single;
+    Date today;                 // drawn bg-accent (not read from the clock, so tests and previews are stable)
+    bool border = true;         // rounded-md border, as in the examples
+};</code></pre>
+</article>
+<article class="decl" id="data-kcalendarw-kcalendarh">
+<h3><a href="#data-kcalendarw-kcalendarh"><span class="ns">sv::</span><code>kCalendarW, kCalendarH</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr float kCalendarW = 12 + 7 * 32 + 12, kCalendarH = 12 + 32 + 8 + 20 + 8 + 6 * 32 + 5 * 8 + 12;</code></pre>
+</article>
+<article class="decl" id="data-calendargridstart">
+<h3><a href="#data-calendargridstart"><span class="ns">sv::</span><code>CalendarGridStart</code></a> <span class="kind">function</span></h3>
+<p>The month&#x27;s grid starts on the Sunday on or before its first day; six weeks are shown (outside days muted).</p>
+<pre><code>inline Date CalendarGridStart(Date month);</code></pre>
+</article>
+<article class="decl" id="data-calendar">
+<h3><a href="#data-calendar"><span class="ns">sv::</span><code>Calendar</code></a> <span class="kind">function</span></h3>
+<p>Calendar (react-day-picker): p-3, a caption with ghost chevron buttons, weekday names (text-[0.8rem] muted), days size-8: selected bg-primary, today bg-accent, a range&#x27;s middle bg-accent. The focused grid takes the arrows (a day / a week; it gives Up / Down back from its first / last week), Page Up / Down (a month), Home / End (the week&#x27;s ends) and Enter (select). Returns true when the selection changed.</p>
+<pre><code>inline bool Calendar(Ctx&amp; c, std::string_view id, Vec2 pos, CalendarState&amp; st, const CalendarProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="data-datepickerstate">
+<h3><a href="#data-datepickerstate"><span class="ns">sv::</span><code>DatePickerState</code></a> <span class="kind">type</span></h3>
+<pre><code>struct DatePickerState {
+    bool open = false;
+    CalendarState calendar;
+};</code></pre>
+</article>
+<article class="decl" id="data-datepicker">
+<h3><a href="#data-datepicker"><span class="ns">sv::</span><code>DatePicker</code></a> <span class="kind">function</span></h3>
+<p>An outline button (w-[280px] justify-start font-normal, a calendar icon, the date as &quot;June 1st, 2025&quot; or a muted placeholder) that opens a Calendar in a popover. Picking a day closes it. Returns true on change.</p>
+<pre><code>inline bool DatePicker(Ctx&amp; c, std::string_view id, Rect trigger, DatePickerState&amp; st, const CalendarProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="data-datacolumn">
+<h3><a href="#data-datacolumn"><span class="ns">sv::</span><code>DataColumn</code></a> <span class="kind">type</span></h3>
+<pre><code>struct DataColumn {
+    std::string_view header;
+    float width = 0;            // 0: share the rest
+    Align align = Align::Left;
+    bool sortable = false;      // a ghost header button with arrow-up-down
+    bool numeric = false;       // sort by the number in the cell (&quot;$316.00&quot;, &quot;12 %&quot;)
+};</code></pre>
+</article>
+<article class="decl" id="data-datatablestate">
+<h3><a href="#data-datatablestate"><span class="ns">sv::</span><code>DataTableState</code></a> <span class="kind">type</span></h3>
+<pre><code>struct DataTableState {
+    int sortCol = -1;
+    bool desc = false;
+    std::vector&lt;bool&gt; selected; // by row index in the data
+    int page = 0, pageSize = 5;
+    int cursor = 0;             // the row on the page the keys are on; -1: the header
+    int headerCol = 0;          // with cursor -1: the column (-1: select all)
+    TextState filter;
+    int filterCol = 0;          // the column the filter searches
+};</code></pre>
+</article>
+<article class="decl" id="data-cellnumber">
+<h3><a href="#data-cellnumber"><span class="ns">sv::</span><code>CellNumber</code></a> <span class="kind">function</span></h3>
+<p>The number in a cell: digits, &#x27;.&#x27;, &#x27;-&#x27; kept; &quot;$1,250.50&quot; -&gt; 1250.5. No number: 0.</p>
+<pre><code>inline double CellNumber(std::string_view s);</code></pre>
+</article>
+<article class="decl" id="data-datatablerows">
+<h3><a href="#data-datatablerows"><span class="ns">sv::</span><code>DataTableRows</code></a> <span class="kind">function</span></h3>
+<p>Row indices whose <code>col</code> contains <code>query</code> (case-insensitive), sorted by <code>sortCol</code> (stable; numbers by value).</p>
+<pre><code>inline std::vector&lt;int&gt; DataTableRows(std::span&lt;const std::vector&lt;std::string&gt;&gt; rows, std::span&lt;const DataColumn&gt; cols, std::string_view query, int filterCol, int sortCol, bool desc);</code></pre>
+</article>
+<article class="decl" id="data-datatableresult">
+<h3><a href="#data-datatableresult"><span class="ns">sv::</span><code>DataTableResult</code></a> <span class="kind">type</span></h3>
+<pre><code>struct DataTableResult {
+    bool changed = false;       // sorting, filtering, selection or page changed
+    int activated = -1;         // unused by the table itself; rows toggle selection
+};</code></pre>
+</article>
+<article class="decl" id="data-datatable">
+<h3><a href="#data-datatable"><span class="ns">sv::</span><code>DataTable</code></a> <span class="kind">function</span></h3>
+<p>The tasks / payments data table: a filter input, a bordered table with a select column (Checkbox), sortable headers, rows (selected: bg-muted), &quot;N of M row(s) selected.&quot; and Previous / Next. The table is one focusable grid: Up / Down move between the header and the rows, Left / Right pick a header column, Enter / Space sorts by it (again: reverse) or toggles the row&#x27;s selection. Fits <code>r</code> (rows of 49 px; pageSize from the caller).</p>
+<pre><code>inline DataTableResult DataTable(Ctx&amp; c, std::string_view id, Rect r, std::span&lt;const DataColumn&gt; cols, std::span&lt;const std::vector&lt;std::string&gt;&gt; rows, DataTableState&amp; st, std::string_view filterPlaceholder = &quot;Filter...&quot;);</code></pre>
+</article>
+<article class="decl" id="data-chartseries">
+<h3><a href="#data-chartseries"><span class="ns">sv::</span><code>ChartSeries</code></a> <span class="kind">type</span></h3>
+<pre><code>struct ChartSeries {
+    std::string_view name;
+    std::span&lt;const float&gt; values;
+    Color color = 0;            // 0: theme.chart[i]
+};</code></pre>
+</article>
+<article class="decl" id="data-chartprops">
+<h3><a href="#data-chartprops"><span class="ns">sv::</span><code>ChartProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct ChartProps {
+    std::span&lt;const ChartSeries&gt; series;
+    std::span&lt;const std::string_view&gt; labels;   // x axis (one per value)
+    float yMax = 0;             // 0: the data&#x27;s maximum, rounded up
+    bool grid = true;           // CartesianGrid vertical={false}
+    bool legend = false;        // ChartLegend under the plot
+    int highlight = -1;         // the x index with the tooltip (-1: none)
+    bool stacked = false;       // Area: stack the series
+    bool dots = false;          // Line: a dot on each point
+    float barRadius = 4;
+};</code></pre>
+</article>
+<article class="decl" id="data-nicemax">
+<h3><a href="#data-nicemax"><span class="ns">sv::detail::</span><code>NiceMax</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float NiceMax(float v);</code></pre>
+</article>
+<article class="decl" id="data-seriescolor">
+<h3><a href="#data-seriescolor"><span class="ns">sv::detail::</span><code>SeriesColor</code></a> <span class="kind">function</span></h3>
+<pre><code>inline Color SeriesColor(const Ui&amp; ui, const ChartSeries&amp; s, std::size_t i);</code></pre>
+</article>
+<article class="decl" id="data-plot">
+<h3><a href="#data-plot"><span class="ns">sv::detail::</span><code>Plot</code></a> <span class="kind">type</span></h3>
+<pre><code>struct Plot {
+    Rect area;
+    float yMax;
+    int n;
+};</code></pre>
+</article>
+<article class="decl" id="data-chartframe">
+<h3><a href="#data-chartframe"><span class="ns">sv::detail::</span><code>ChartFrame</code></a> <span class="kind">function</span></h3>
+<pre><code>inline Plot ChartFrame(Ui&amp; ui, Rect r, const ChartProps&amp; p, bool bars);</code></pre>
+</article>
+<article class="decl" id="data-monotoneat">
+<h3><a href="#data-monotoneat"><span class="ns">sv::detail::</span><code>MonotoneAt</code></a> <span class="kind">function</span></h3>
+<p>A monotone cubic through the points (recharts&#x27; type=&quot;monotone&quot;), sampled at x.</p>
+<pre><code>inline float MonotoneAt(std::span&lt;const Vec2&gt; pts, float x);</code></pre>
+</article>
+<article class="decl" id="data-tooltip">
+<h3><a href="#data-tooltip"><span class="ns">sv::detail::</span><code>Tooltip</code></a> <span class="kind">function</span></h3>
+<pre><code>inline void Tooltip(Ui&amp; ui, Rect area, float x, std::string_view label, std::span&lt;const ChartSeries&gt; series, int i);</code></pre>
+</article>
+<article class="decl" id="data-barchart">
+<h3><a href="#data-barchart"><span class="ns">sv::</span><code>BarChart</code></a> <span class="kind">function</span></h3>
+<p>Bars per x, the series side by side (gap 4), rounded tops (radius 4).</p>
+<pre><code>inline Rect BarChart(Ui&amp; ui, Rect r, const ChartProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="data-lineorarea">
+<h3><a href="#data-lineorarea"><span class="ns">sv::detail::</span><code>LineOrArea</code></a> <span class="kind">function</span></h3>
+<pre><code>inline void LineOrArea(Ui&amp; ui, Rect r, const ChartProps&amp; p, bool area);</code></pre>
+</article>
+<article class="decl" id="data-linechart">
+<h3><a href="#data-linechart"><span class="ns">sv::</span><code>LineChart</code></a> <span class="kind">function</span></h3>
+<p>A monotone line per series, 2 px.</p>
+<pre><code>inline Rect LineChart(Ui&amp; ui, Rect r, const ChartProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="data-areachart">
+<h3><a href="#data-areachart"><span class="ns">sv::</span><code>AreaChart</code></a> <span class="kind">function</span></h3>
+<p>Filled areas under monotone lines (gradient fill; stacked: fill-opacity 0.4).</p>
+<pre><code>inline Rect AreaChart(Ui&amp; ui, Rect r, const ChartProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="data-chartkind">
+<h3><a href="#data-chartkind"><span class="ns">sv::</span><code>ChartKind</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class ChartKind { Bar, Line, Area };</code></pre>
+</article>
+<article class="decl" id="data-chart">
+<h3><a href="#data-chart"><span class="ns">sv::</span><code>Chart</code></a> <span class="kind">function</span></h3>
+<p>A chart that takes focus: Left / Right move the highlighted x (the tooltip), a pointer over it highlights the nearest. <code>highlight</code> is the caller&#x27;s (-1 when the chart is not focused or hovered).</p>
+<pre><code>inline ItemState Chart(Ctx&amp; c, std::string_view id, Rect r, ChartKind kind, ChartProps p, int&amp; highlight);</code></pre>
+</article>
+</section>
+<section class="api-header" id="display">
+<h2><code>&lt;shadcn_vi/display.hpp&gt;</code></h2>
+<p>shadcn-vi display components: the ones that show things and take no input (Alert, Aspect Ratio, Avatar, Card sections, Empty, Field, Label, Skeleton, Spinner, Table) and the text helpers the others share.</p>
+<article class="decl" id="display-wraptext">
+<h3><a href="#display-wraptext"><span class="ns">sv::</span><code>WrapText</code></a> <span class="kind">function</span></h3>
+<p>Splits s into lines no wider than <code>width</code> at spaces (and at &#x27;\n&#x27;). A word wider than a line is cut with an ellipsis. Text with no spaces (Chinese, Japanese) is one word: it truncates rather than wraps.</p>
+<pre><code>inline std::vector&lt;std::string&gt; WrapText(Ui&amp; ui, std::string_view s, float width, Type t);</code></pre>
+</article>
+<article class="decl" id="display-paragraphheight">
+<h3><a href="#display-paragraphheight"><span class="ns">sv::</span><code>ParagraphHeight</code></a> <span class="kind">function</span></h3>
+<p>Height of s wrapped to width.</p>
+<pre><code>inline float ParagraphHeight(Ui&amp; ui, std::string_view s, float width, Type t);</code></pre>
+</article>
+<article class="decl" id="display-paragraph">
+<h3><a href="#display-paragraph"><span class="ns">sv::</span><code>Paragraph</code></a> <span class="kind">function</span></h3>
+<p>Draws s wrapped into r.w from r&#x27;s top (at most maxLines lines; 0: all). Returns the rect used.</p>
+<pre><code>inline Rect Paragraph(Ui&amp; ui, Rect r, std::string_view s, Type t, Color c, int maxLines = 0, Align a = Align::Left);</code></pre>
+</article>
+<article class="decl" id="display-label">
+<h3><a href="#display-label"><span class="ns">sv::</span><code>Label</code></a> <span class="kind">function</span></h3>
+<p>text-sm font-medium leading-none (a 14 px line). Disabled: opacity-50.</p>
+<pre><code>inline Rect Label(Ui&amp; ui, Vec2 pos, std::string_view s, bool disabled = false);</code></pre>
+</article>
+<article class="decl" id="display-cardheader">
+<h3><a href="#display-cardheader"><span class="ns">sv::</span><code>CardHeader</code></a> <span class="kind">function</span></h3>
+<p>Card: flex-col gap-6 py-6, sections px-6. CardHeader draws the title (leading-none font-semibold) and description (text-sm muted) at the top of <code>body</code> and cuts them off it (and the gap). Lay out with body = card.Inset(24).</p>
+<pre><code>inline void CardHeader(Ui&amp; ui, Rect&amp; body, std::string_view title, std::string_view description =;</code></pre>
+</article>
+<article class="decl" id="display-cardheaderheight">
+<h3><a href="#display-cardheaderheight"><span class="ns">sv::</span><code>CardHeaderHeight</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float CardHeaderHeight(Ui&amp; ui, float width, std::string_view description =;</code></pre>
+</article>
+<article class="decl" id="display-alertvariant">
+<h3><a href="#display-alertvariant"><span class="ns">sv::</span><code>AlertVariant</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class AlertVariant { Default, Destructive };</code></pre>
+</article>
+<article class="decl" id="display-alertprops">
+<h3><a href="#display-alertprops"><span class="ns">sv::</span><code>AlertProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct AlertProps {
+    AlertVariant variant = AlertVariant::Default;
+    std::string_view icon;          // a Lucide name; empty: none
+    std::string_view title;
+    std::string_view description;
+};</code></pre>
+</article>
+<article class="decl" id="display-alertheight">
+<h3><a href="#display-alertheight"><span class="ns">sv::</span><code>AlertHeight</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float AlertHeight(Ui&amp; ui, float width, const AlertProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="display-alert">
+<h3><a href="#display-alert"><span class="ns">sv::</span><code>Alert</code></a> <span class="kind">function</span></h3>
+<p>rounded-lg border bg-card px-4 py-3 text-sm; icon 16 px in the first column, gap-x-3.</p>
+<pre><code>inline Rect Alert(Ui&amp; ui, Rect r, const AlertProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="display-aspectratio">
+<h3><a href="#display-aspectratio"><span class="ns">sv::</span><code>AspectRatio</code></a> <span class="kind">function</span></h3>
+<p>The largest rect of width / height = ratio inside outer, centred.</p>
+<pre><code>inline Rect AspectRatio(Rect outer, float ratio);</code></pre>
+</article>
+<article class="decl" id="display-avatarprops">
+<h3><a href="#display-avatarprops"><span class="ns">sv::</span><code>AvatarProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct AvatarProps {
+    float size = 32;                // size-8
+    std::string_view fallback;      // initials when there is no image (&quot;CN&quot;)
+    Color behind = 0;               // the colour behind it (its corners are painted in it); 0: theme.background
+    bool rounded = true;            // false: rounded-lg
+};</code></pre>
+</article>
+<article class="decl" id="display-avatar">
+<h3><a href="#display-avatar"><span class="ns">sv::</span><code>Avatar</code></a> <span class="kind">function</span></h3>
+<p>rounded-full; AvatarFallback: bg-muted with the initials (text-sm).</p>
+<pre><code>inline Rect Avatar(Ui&amp; ui, Vec2 pos, Texture image, const AvatarProps&amp; p =;</code></pre>
+</article>
+<article class="decl" id="display-avataritem">
+<h3><a href="#display-avataritem"><span class="ns">sv::</span><code>AvatarItem</code></a> <span class="kind">type</span></h3>
+<pre><code>struct AvatarItem {
+    Texture image;
+    std::string_view fallback;
+};</code></pre>
+</article>
+<article class="decl" id="display-avatargroup">
+<h3><a href="#display-avatargroup"><span class="ns">sv::</span><code>AvatarGroup</code></a> <span class="kind">function</span></h3>
+<p>-space-x-2 with ring-2 ring-background round each. <code>more</code> &gt; 0 adds a &quot;+N&quot; avatar.</p>
+<pre><code>inline Rect AvatarGroup(Ui&amp; ui, Vec2 pos, std::span&lt;const AvatarItem&gt; items, float size = 32, int more = 0);</code></pre>
+</article>
+<article class="decl" id="display-skeleton">
+<h3><a href="#display-skeleton"><span class="ns">sv::</span><code>Skeleton</code></a> <span class="kind">function</span></h3>
+<p>bg-accent animate-pulse rounded-md, plus a soft highlight sweeping across (timeMs drives both).</p>
+<pre><code>inline Rect Skeleton(Ui&amp; ui, Rect r, double timeMs, float radius = -1);</code></pre>
+</article>
+<article class="decl" id="display-spinner">
+<h3><a href="#display-spinner"><span class="ns">sv::</span><code>Spinner</code></a> <span class="kind">function</span></h3>
+<p>Eight dots round a circle, the bright one turning (the engine cannot rotate Lucide&#x27;s loader). size-4 by default.</p>
+<pre><code>inline Rect Spinner(Ui&amp; ui, Vec2 center, double timeMs, float size = 16, Color c = 0);</code></pre>
+</article>
+<article class="decl" id="display-emptyprops">
+<h3><a href="#display-emptyprops"><span class="ns">sv::</span><code>EmptyProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct EmptyProps {
+    std::string_view icon = &quot;inbox&quot;;    // EmptyMedia variant=&quot;icon&quot;: size-10 rounded-lg bg-muted
+    std::string_view title;
+    std::string_view description;
+    bool dashed = true;                 // border-dashed
+    float actionsHeight = 0;            // room under the text for the caller&#x27;s buttons
+};</code></pre>
+</article>
+<article class="decl" id="display-dashedborder">
+<h3><a href="#display-dashedborder"><span class="ns">sv::</span><code>DashedBorder</code></a> <span class="kind">function</span></h3>
+<p>A 1 px dashed border (border-dashed): 4 px dashes, 4 px gaps, solid rounded corners.</p>
+<pre><code>inline void DashedBorder(Ui&amp; ui, Rect r, float radius, Color c);</code></pre>
+</article>
+<article class="decl" id="display-emptyheight">
+<h3><a href="#display-emptyheight"><span class="ns">sv::</span><code>EmptyHeight</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float EmptyHeight(Ui&amp; ui, float width, const EmptyProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="display-empty">
+<h3><a href="#display-empty"><span class="ns">sv::</span><code>Empty</code></a> <span class="kind">function</span></h3>
+<p>Centred in r: the icon tile, title (text-lg font-medium), description (text-sm muted, max-w-sm). Returns the rect for the actions (actionsHeight tall, full inner width).</p>
+<pre><code>inline Rect Empty(Ui&amp; ui, Rect r, const EmptyProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="display-fieldprops">
+<h3><a href="#display-fieldprops"><span class="ns">sv::</span><code>FieldProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct FieldProps {
+    std::string_view label;
+    std::string_view description;   // text-sm muted, under the control
+    std::string_view error;         // text-sm text-destructive (replaces the description)
+    bool disabled = false;
+};</code></pre>
+</article>
+<article class="decl" id="display-fieldheight">
+<h3><a href="#display-fieldheight"><span class="ns">sv::</span><code>FieldHeight</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float FieldHeight(Ui&amp; ui, float width, float controlH, const FieldProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="display-field">
+<h3><a href="#display-field"><span class="ns">sv::</span><code>Field</code></a> <span class="kind">function</span></h3>
+<p>Field (flex-col gap-3): the label, then the control&#x27;s rect (returned; the caller draws the control in it), then the description or error.</p>
+<pre><code>inline Rect Field(Ui&amp; ui, Column&amp; col, float controlH, const FieldProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="display-fieldlegend">
+<h3><a href="#display-fieldlegend"><span class="ns">sv::</span><code>FieldLegend</code></a> <span class="kind">function</span></h3>
+<p>FieldSet&#x27;s legend (text-base font-medium) and description; returns the height used.</p>
+<pre><code>inline float FieldLegend(Ui&amp; ui, Rect r, std::string_view legend, std::string_view description =;</code></pre>
+</article>
+<article class="decl" id="display-fieldseparator">
+<h3><a href="#display-fieldseparator"><span class="ns">sv::</span><code>FieldSeparator</code></a> <span class="kind">function</span></h3>
+<p>FieldSeparator: a line with optional centred text on bg.</p>
+<pre><code>inline void FieldSeparator(Ui&amp; ui, Rect r, std::string_view label =;</code></pre>
+</article>
+<article class="decl" id="display-tablecolumn">
+<h3><a href="#display-tablecolumn"><span class="ns">sv::</span><code>TableColumn</code></a> <span class="kind">type</span></h3>
+<pre><code>struct TableColumn {
+    std::string_view header;
+    float width = 0;                // 0: share what is left
+    Align align = Align::Left;
+};</code></pre>
+</article>
+<article class="decl" id="display-tableprops">
+<h3><a href="#display-tableprops"><span class="ns">sv::</span><code>TableProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct TableProps {
+    std::span&lt;const TableColumn&gt; columns;
+    std::span&lt;const std::vector&lt;std::string&gt;&gt; rows;
+    std::span&lt;const std::string&gt; footer;    // empty: none (TableFooter: bg-muted/50 font-medium)
+    std::string_view caption;               // under the table, muted
+    int highlight = -1;                     // a row in hover:bg-muted/50
+    int selected = -1;                      // data-[state=selected]:bg-muted
+    int firstRow = 0, maxRows = 0;          // a window of rows (0: all)
+    std::span&lt;const int&gt; order;             // a row order (sorting); empty: as given
+};</code></pre>
+</article>
+<article class="decl" id="display-ktableheaderh-ktablerowh">
+<h3><a href="#display-ktableheaderh-ktablerowh"><span class="ns">sv::</span><code>kTableHeaderH, kTableRowH</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr float kTableHeaderH = 40, kTableRowH = 37;</code></pre>
+</article>
+<article class="decl" id="display-tablecolumns">
+<h3><a href="#display-tablecolumns"><span class="ns">sv::</span><code>TableColumns</code></a> <span class="kind">function</span></h3>
+<p>Column x positions and widths for r.w.</p>
+<pre><code>inline std::vector&lt;Rect&gt; TableColumns(Rect r, std::span&lt;const TableColumn&gt; cols);</code></pre>
+</article>
+<article class="decl" id="display-tablecellx">
+<h3><a href="#display-tablecellx"><span class="ns">sv::</span><code>TableCellX</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float TableCellX(Rect col, Align a);</code></pre>
+</article>
+<article class="decl" id="display-table">
+<h3><a href="#display-table"><span class="ns">sv::</span><code>Table</code></a> <span class="kind">function</span></h3>
+<p>The plain Table: header (h-10, font-medium), rows (p-2, border-b, text-sm), optional footer and caption.</p>
+<pre><code>inline Rect Table(Ui&amp; ui, Rect r, const TableProps&amp; p);</code></pre>
+</article>
+</section>
+<section class="api-header" id="input">
+<h2><code>&lt;shadcn_vi/input.hpp&gt;</code></h2>
+<p>shadcn-vi input: an immediate-mode input and focus layer for keyboard, controller and (when the host has one) a mouse.</p>
+<pre><code>sv::Ctx ctx(ui);</code></pre>
+<p>every frame:  ctx.Begin(input);  ...components...;  ctx.End();</p>
+<p>Each interactive component takes the Ctx, makes an ID from its label (plus the ID stack, like Dear ImGui&#x27;s PushID) and registers itself with ctx.Item(). Focus moves in submission order with Tab / Shift+Tab and spatially with the arrows (the d-pad); Enter / Space / Cross activates; Esc / Circle closes the topmost popup. Popups draw into deferred layers (BeginOverlay) that End() draws on top, and a popup that captures input keeps focus and the pointer inside it until it closes, when focus goes back to whatever had it before.</p>
+<article class="decl" id="input-input">
+<h3><a href="#input-input"><span class="ns">sv::</span><code>Input</code></a> <span class="kind">type</span></h3>
+<p>Key fields are presses this frame (auto-repeat counts as more presses); held modifiers are states.</p>
+<pre><code>struct Input {
+    bool up = false, down = false, left = false, right = false;   // arrows / d-pad
+    bool accept = false;     // Enter, pad Cross / A
+    bool space = false;      // Space: activates, except in a text field (where it is typed, in `text`)
+    bool back = false;       // Esc, pad Circle / B
+    bool tab = false, shiftTab = false;
+    bool pageUp = false, pageDown = false, home = false, end = false;
+    bool backspace = false, del = false;
+    bool menu = false;       // the context-menu key (Apps, Shift+F10)
+    bool selectAll = false;  // Ctrl+A
+    bool shift = false, ctrl = false;                              // held
+    std::string text;        // UTF-8 typed this frame (no control characters)
+
+    bool hasMouse = false;   // the host reports a pointer
+    Vec2 mouse{};            // in 1920x1080 reference px
+    bool mouseDown = false, mousePressed = false, mouseReleased = false, mouseRightPressed = false;
+    float wheel = 0;         // notches, + is up
+
+    double timeMs = 0;       // a monotonic clock (animations, caret blink, tooltip delays)
+};</code></pre>
+</article>
+<article class="decl" id="input-id">
+<h3><a href="#input-id"><span class="ns">sv::</span><code>Id</code></a> <span class="kind">alias</span></h3>
+<pre><code>using Id = std::uint32_t;</code></pre>
+</article>
+<article class="decl" id="input-hashid">
+<h3><a href="#input-hashid"><span class="ns">sv::</span><code>HashId</code></a> <span class="kind">function</span></h3>
+<p>FNV-1a, 32-bit, continuing from <code>seed</code>.</p>
+<pre><code>constexpr Id HashId(std::string_view s, Id seed = 2166136261u);</code></pre>
+</article>
+<article class="decl" id="input-visiblelabel">
+<h3><a href="#input-visiblelabel"><span class="ns">sv::</span><code>VisibleLabel</code></a> <span class="kind">function</span></h3>
+<p>A label&#x27;s visible part: &quot;Save##toolbar&quot; shows &quot;Save&quot; (the rest only makes the ID unique); &quot;Save###id&quot; hashes only &quot;id&quot;, so the visible text can change without changing the ID.</p>
+<pre><code>constexpr std::string_view VisibleLabel(std::string_view label);</code></pre>
+</article>
+<article class="decl" id="input-itemflag">
+<h3><a href="#input-itemflag"><span class="ns">sv::</span><code>ItemFlag</code></a> <span class="kind">type</span></h3>
+<pre><code>enum ItemFlag : std::uint32_t {
+    kFocusable = 1u &lt;&lt; 0,
+    kWantsUp = 1u &lt;&lt; 1,          // the Up arrow goes to the item, not to focus navigation
+    kWantsLeft = 1u &lt;&lt; 2,        // Left likewise
+    kWantsDown = 1u &lt;&lt; 7,
+    kWantsRight = 1u &lt;&lt; 8,
+    kWantsText = 1u &lt;&lt; 3,        // a text field: Space and Backspace are typing, not activate / back
+    kWantsPage = 1u &lt;&lt; 4,        // Page Up / Down, Home / End
+    kDisabled = 1u &lt;&lt; 5,         // skipped by navigation, never active
+    kDefaultFocus = 1u &lt;&lt; 6,     // takes focus when focus enters its popup
+    kWantsUpDown = kWantsUp | kWantsDown,
+    kWantsLeftRight = kWantsLeft | kWantsRight,
+    kWantsArrows = kWantsUpDown | kWantsLeftRight,
+};</code></pre>
+</article>
+<article class="decl" id="input-itemstate">
+<h3><a href="#input-itemstate"><span class="ns">sv::</span><code>ItemState</code></a> <span class="kind">type</span></h3>
+<p>What happened to an item this frame.</p>
+<pre><code>struct ItemState {
+    bool focused = false;        // it has focus (keyboard / pad, or clicked)
+    bool focusVisible = false;   // focused and focus came from the keyboard / pad: draw the ring
+    bool hovered = false;        // the pointer is over it
+    bool held = false;           // the pointer is down on it, or it was activated in the last 120 ms
+    bool activated = false;      // Enter / Space / Cross while focused, or a click released on it
+    bool Highlight() const { return focused || hovered; }
+};</code></pre>
+</article>
+<article class="decl" id="input-recordingbackend">
+<h3><a href="#input-recordingbackend"><span class="ns">sv::</span><code>RecordingBackend</code></a> <span class="kind">type</span></h3>
+<p>Records draw calls for a deferred layer and replays them later. Measures and loads through the real backend.</p>
+<pre><code>class RecordingBackend final : public Backend {
+    explicit RecordingBackend(Backend&amp; real) : real_(&amp;real) {}
+    void Rect(float x, float y, float w, float h, Color c) override { cmds_.push_back({0, x, y, w, h, c, 0, 0, 0, {}}); }
+    void Text(const char* s, float x, float y, float scale, int font, Color c, int align) override { ... }
+    void Image(std::uint32_t id, float x, float y, float w, float h, Color c) override { ... }
+    float TextWidth(std::string_view s, float scale, int font) override { return real_-&gt;TextWidth(s, scale, font); }
+    bool TextureLoad(const char* p, std::uint32_t* id) override { return real_-&gt;TextureLoad(p, id); }
+    void Replay(Backend&amp; to) const { ... }
+    std::size_t Size() const { return cmds_.size(); }
+};</code></pre>
+</article>
+<article class="decl" id="input-ctx">
+<h3><a href="#input-ctx"><span class="ns">sv::</span><code>Ctx</code></a> <span class="kind">type</span></h3>
+<pre><code>class Ctx {
+    explicit Ctx(Ui&amp; u) : ui(u) {}
+    Ctx(const Ctx&amp;) = delete;
+    Ctx&amp; operator=(const Ctx&amp;) = delete;
+
+    Ui&amp; ui;
+    Input in;   // this frame&#x27;s input; navigation keys that moved focus are already cleared
+
+    // ---- frame ------------------------------------------------------------------------------------------------
+    void Begin(const Input&amp; input) { ... }
+
+    // Draws the deferred layers on top (lowest z first) and ends the frame.
+    void End() { ... }
+
+    // ---- IDs --------------------------------------------------------------------------------------------------
+    Id GetID(std::string_view label) const { ... }
+    Id GetID(int n) const { ... }
+    void PushID(std::string_view s) { idStack_.push_back(GetID(s)); }
+    void PushID(int n) { idStack_.push_back(GetID(n)); }
+    void PushID(Id id, bool raw) { idStack_.push_back(raw ? id : GetID(static_cast&lt;int&gt;(id))); }
+    void PopID() { ... }
+
+    // ---- items ------------------------------------------------------------------------------------------------
+    // Registers an interactive item for this frame and returns its state. `r` is where it is (for the pointer and
+    // for spatial navigation). Call once per item per frame, in the order Tab should visit them.
+    ItemState Item(Id id, Rect r, std::uint32_t flags = kFocusable) { ... }
+    ItemState Item(std::string_view label, Rect r, std::uint32_t flags = kFocusable) { ... }
+
+    Id Focus() const { return focus_; }
+    bool IsFocused(Id id) const { return focus_ == id; }
+    void SetFocus(Id id, bool visible = true) { focus_ = id, focusVisible_ = visible; }
+    bool FocusVisible() const { return focusVisible_; }
+    // The item the pointer is down on (dragging a slider), 0 if none.
+    Id Active() const { return active_; }
+    bool PointerHeld(Id id) const { return in.hasMouse &amp;&amp; in.mouseDown &amp;&amp; active_ == id; }
+
+    // ---- popups and layers -----------------------------------------------------------------------------------
+    // Everything drawn between BeginOverlay and EndOverlay is deferred and drawn by End() above the base layer,
+    // higher z on top. Items registered inside belong to `scope`. A capturing overlay (menus, dialogs, open selects)
+    // takes focus and the keys while it is open; Esc / Circle then sets Dismissed(scope). `bounds` blocks the
+    // pointer from what is under it (the whole screen for a modal).
+    void BeginOverlay(Id scope, int z, bool capture, Rect bounds = { ... }
+    void EndOverlay() { ... }
+    // Esc / Circle was pressed while `scope` was the capturing popup: close it.
+    bool Dismissed(Id scope) const { return dismissed_ == scope &amp;&amp; scope != 0; }
+    // The popup that has the keys this frame (0: none).
+    Id Capture() const { return capture_; }
+    bool IsOpenScope(Id scope) const { ... }
+    // A pointer press this frame outside `r` (to close a popover on a click elsewhere).
+    bool ClickedOutside(Rect r) const { return in.hasMouse &amp;&amp; in.mousePressed &amp;&amp; !r.Contains(in.mouse); }
+
+    // ---- time and per-ID values ------------------------------------------------------------------------------
+    double Now() const { return in.timeMs; }
+    float Dt() const { return dt_; }
+    // A value kept per ID that eases toward target over `ms` (open / close fractions, hover fades).
+    float Animate(Id id, float target, float ms = 150) { ... }
+    // How long `id` has been focused or hovered (ms; 0 when it is not). For tooltip and hover-card delays.
+    float HoverTime(Id id, bool on) { ... }
+};</code></pre>
+</article>
+<article class="decl" id="input-focusring">
+<h3><a href="#input-focusring"><span class="ns">sv::</span><code>FocusRing</code></a> <span class="kind">function</span></h3>
+<p>focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50: a 1 px ring-colour border on the item&#x27;s edge and a 3 px half-transparent halo outside it.</p>
+<pre><code>inline void FocusRing(Ui&amp; ui, Rect r, float radius);</code></pre>
+</article>
+<article class="decl" id="input-textstate">
+<h3><a href="#input-textstate"><span class="ns">sv::</span><code>TextState</code></a> <span class="kind">type</span></h3>
+<p>A text field&#x27;s state, owned by the caller. caret and anchor are UTF-8 byte offsets; the selection is between them.</p>
+<pre><code>struct TextState {
+    std::string text;
+    std::size_t caret = 0, anchor = 0;
+    float scroll = 0;            // px the single-line view is scrolled by
+    float preferredX = -1;       // Textarea: the x the caret keeps moving up / down
+    bool HasSelection() const { return caret != anchor; }
+    std::size_t SelStart() const { return std::min(caret, anchor); }
+    std::size_t SelEnd() const { return std::max(caret, anchor); }
+    void Set(std::string_view s) { text = s, caret = anchor = text.size(); }
+};</code></pre>
+</article>
+<article class="decl" id="input-iscont">
+<h3><a href="#input-iscont"><span class="ns">sv::textedit::</span><code>IsCont</code></a> <span class="kind">function</span></h3>
+<pre><code>inline bool IsCont(char c);</code></pre>
+</article>
+<article class="decl" id="input-prev">
+<h3><a href="#input-prev"><span class="ns">sv::textedit::</span><code>Prev</code></a> <span class="kind">function</span></h3>
+<pre><code>inline std::size_t Prev(const std::string&amp; s, std::size_t i);</code></pre>
+</article>
+<article class="decl" id="input-next">
+<h3><a href="#input-next"><span class="ns">sv::textedit::</span><code>Next</code></a> <span class="kind">function</span></h3>
+<pre><code>inline std::size_t Next(const std::string&amp; s, std::size_t i);</code></pre>
+</article>
+<article class="decl" id="input-isword">
+<h3><a href="#input-isword"><span class="ns">sv::textedit::</span><code>IsWord</code></a> <span class="kind">function</span></h3>
+<pre><code>inline bool IsWord(char c);</code></pre>
+</article>
+<article class="decl" id="input-prevword">
+<h3><a href="#input-prevword"><span class="ns">sv::textedit::</span><code>PrevWord</code></a> <span class="kind">function</span></h3>
+<pre><code>inline std::size_t PrevWord(const std::string&amp; s, std::size_t i);</code></pre>
+</article>
+<article class="decl" id="input-nextword">
+<h3><a href="#input-nextword"><span class="ns">sv::textedit::</span><code>NextWord</code></a> <span class="kind">function</span></h3>
+<pre><code>inline std::size_t NextWord(const std::string&amp; s, std::size_t i);</code></pre>
+</article>
+<article class="decl" id="input-codepoints">
+<h3><a href="#input-codepoints"><span class="ns">sv::textedit::</span><code>CodePoints</code></a> <span class="kind">function</span></h3>
+<pre><code>inline std::size_t CodePoints(std::string_view s);</code></pre>
+</article>
+<article class="decl" id="input-editoptions">
+<h3><a href="#input-editoptions"><span class="ns">sv::</span><code>EditOptions</code></a> <span class="kind">type</span></h3>
+<pre><code>struct EditOptions {
+    bool multiline = false;
+    std::size_t maxChars = 0;        // 0: no limit (code points)
+    bool digitsOnly = false;         // Input OTP
+};</code></pre>
+</article>
+<article class="decl" id="input-applyedit">
+<h3><a href="#input-applyedit"><span class="ns">sv::</span><code>ApplyEdit</code></a> <span class="kind">function</span></h3>
+<p>Applies this frame&#x27;s keys to <code>st</code> (the field has focus). Returns true when the text changed. Left / Right move the caret (Ctrl: by word; Shift: extend the selection); Home / End; Backspace / Delete; Ctrl+A; typed text replaces the selection. In a multiline field Enter types a newline (Up / Down are handled by the Textarea, which knows the layout).</p>
+<pre><code>inline bool ApplyEdit(TextState&amp; st, Input&amp; in, const EditOptions&amp; o =;</code></pre>
+</article>
+</section>
+<section class="api-header" id="input-shvi">
+<h2><code>&lt;shadcn_vi/input_shvi.hpp&gt;</code></h2>
+<p>Fills a shadcn-vi Input from ScriptHook VI.</p>
+<p>static sv::ShviInput keys; api-&gt;keyboard_register(&amp;sv::ShviInput::OnKey, &amp;keys);   // once every frame:  sv::Input in = keys.Poll(nowMs);  ctx.Begin(in); ...</p>
+<p>What the SDK (0.4.0) gives: virtual-key downs and ups from keyboard_register (on the game window&#x27;s thread, repeats as more downs), and input_block to keep keys and the pad&#x27;s menu navigation from the game. On PS5 the runtime maps the pad to the same key codes (d-pad -&gt; arrows, Cross -&gt; Return, Circle -&gt; Backspace), so the pad works through this. What it lacks: a pointer (no mouse position or buttons, so Input::hasMouse stays false), typed characters (this turns key codes into text with the keyboard layout&#x27;s ToUnicodeEx: no IME, so no CJK typing, and dead keys are skipped), the pad&#x27;s own state on PC (sticks, triggers, Square / Triangle), and the clipboard.</p>
+<article class="decl" id="input-shvi-shviinput">
+<h3><a href="#input-shvi-shviinput"><span class="ns">sv::</span><code>ShviInput</code></a> <span class="kind">type</span></h3>
+<pre><code>class ShviInput {
+    // Signature matches shvi_keyboard_fn: api-&gt;keyboard_register(&amp;ShviInput::OnKey, &amp;input).
+    static void OnKey(std::uint32_t vk, int isDown, void* user) { ... }
+
+    // Everything pressed since the last call, as one frame of Input.
+    Input Poll(double timeMs) { ... }
+
+    // While a text field has focus, keep typed keys from the game (and the pad&#x27;s menu navigation while any popup
+    // is open). Calls shvi::input_block when the SDK is included; returns false when the host lacks it.
+    template &lt;typename BlockFn&gt;
+    static bool Block(BlockFn&amp;&amp; inputBlock, bool keyboard, bool padNav) { ... }
+
+    void Key(std::uint32_t vk, bool down) { ... }
+};</code></pre>
+</article>
+</section>
+<section class="api-header" id="overlays">
+<h2><code>&lt;shadcn_vi/overlays.hpp&gt;</code></h2>
+<p>shadcn-vi popups: Dropdown Menu, Context Menu, Menubar, Navigation Menu, Select, Combobox, Command, Popover, Hover Card, Tooltip, Dialog, Alert Dialog, Sheet and Drawer.</p>
+<p>Each draws its popup into a deferred layer (Ctx::BeginOverlay) so it lands on top of everything drawn in the frame, and the open ones capture the keys and the pointer: focus moves into them and Esc / Circle closes them, then focus goes back to the trigger. Open / highlight state is the caller&#x27;s (MenuState, SelectState, bool&amp; open ...).</p>
+<article class="decl" id="overlays-kzdialog-kzpopover-kztooltip-kztoast">
+<h3><a href="#overlays-kzdialog-kzpopover-kztooltip-kztoast"><span class="ns">sv::</span><code>kZDialog, kZPopover, kZTooltip, kZToast</code></a> <span class="kind">variable</span></h3>
+<pre><code>inline constexpr int kZDialog = 50, kZPopover = 100, kZTooltip = 200, kZToast = 300;</code></pre>
+</article>
+<article class="decl" id="overlays-side">
+<h3><a href="#overlays-side"><span class="ns">sv::</span><code>Side</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class Side { Top, Right, Bottom, Left };</code></pre>
+</article>
+<article class="decl" id="overlays-placepopup">
+<h3><a href="#overlays-placepopup"><span class="ns">sv::</span><code>PlacePopup</code></a> <span class="kind">function</span></h3>
+<p>Where a popup of <code>size</code> goes next to <code>anchor</code> (sideOffset px away, aligned to its start or centre), flipped to the other side and nudged to stay on the 1920x1080 screen.</p>
+<pre><code>inline Rect PlacePopup(Rect anchor, Vec2 size, Side side = Side::Bottom, bool alignCenter = false, float offset = 4);</code></pre>
+</article>
+<article class="decl" id="overlays-popoversurface">
+<h3><a href="#overlays-popoversurface"><span class="ns">sv::</span><code>PopoverSurface</code></a> <span class="kind">function</span></h3>
+<p>The popover surface: bg-popover, border, rounded-md, shadow-md.</p>
+<pre><code>inline void PopoverSurface(Ui&amp; ui, Rect r, float radius = -1);</code></pre>
+</article>
+<article class="decl" id="overlays-menuitemkind">
+<h3><a href="#overlays-menuitemkind"><span class="ns">sv::</span><code>MenuItemKind</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class MenuItemKind { Item, Checkbox, Radio, Option, Label, Separator };</code></pre>
+</article>
+<article class="decl" id="overlays-menuitem">
+<h3><a href="#overlays-menuitem"><span class="ns">sv::</span><code>MenuItem</code></a> <span class="kind">type</span></h3>
+<pre><code>struct MenuItem {
+    std::string_view label;
+    std::string_view icon;              // Lucide name, before the label
+    std::string_view shortcut;          // DropdownMenuShortcut (ml-auto text-xs tracking-widest muted)
+    MenuItemKind kind = MenuItemKind::Item;
+    bool checked = false;               // Checkbox / Radio / Option
+    bool disabled = false;
+    bool destructive = false;           // variant=&quot;destructive&quot;
+};</code></pre>
+</article>
+<article class="decl" id="overlays-menustate">
+<h3><a href="#overlays-menustate"><span class="ns">sv::</span><code>MenuState</code></a> <span class="kind">type</span></h3>
+<pre><code>struct MenuState {
+    bool open = false;
+    int highlight = -1;
+    Vec2 at{};                          // where a context menu opened
+};</code></pre>
+</article>
+<article class="decl" id="overlays-selectable">
+<h3><a href="#overlays-selectable"><span class="ns">sv::</span><code>Selectable</code></a> <span class="kind">function</span></h3>
+<pre><code>inline bool Selectable(const MenuItem&amp; m);</code></pre>
+</article>
+<article class="decl" id="overlays-menuitemheight">
+<h3><a href="#overlays-menuitemheight"><span class="ns">sv::</span><code>MenuItemHeight</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float MenuItemHeight(const MenuItem&amp; m);</code></pre>
+</article>
+<article class="decl" id="overlays-menusize">
+<h3><a href="#overlays-menusize"><span class="ns">sv::</span><code>MenuSize</code></a> <span class="kind">function</span></h3>
+<pre><code>inline Vec2 MenuSize(Ui&amp; ui, std::span&lt;const MenuItem&gt; items, float minW = 128);</code></pre>
+</article>
+<article class="decl" id="overlays-menupanel">
+<h3><a href="#overlays-menupanel"><span class="ns">sv::</span><code>MenuPanel</code></a> <span class="kind">function</span></h3>
+<p>The menu&#x27;s panel at r (p-1; items h-8 px-2 rounded-sm, the highlighted one bg-accent). One focusable item takes Up / Down (skipping labels, separators and disabled items); Enter or a click activates. Returns the index activated, or -1.</p>
+<pre><code>inline int MenuPanel(Ctx&amp; c, std::string_view id, Rect r, std::span&lt;const MenuItem&gt; items, int&amp; highlight);</code></pre>
+</article>
+<article class="decl" id="overlays-scopeof">
+<h3><a href="#overlays-scopeof"><span class="ns">sv::detail::</span><code>ScopeOf</code></a> <span class="kind">function</span></h3>
+<pre><code>inline Id ScopeOf(Ctx&amp; c, std::string_view id);</code></pre>
+</article>
+<article class="decl" id="overlays-menupopup">
+<h3><a href="#overlays-menupopup"><span class="ns">sv::detail::</span><code>MenuPopup</code></a> <span class="kind">function</span></h3>
+<p>Opens / closes a menu-like popup and draws its panel. Returns the item activated.</p>
+<pre><code>inline int MenuPopup(Ctx&amp; c, std::string_view id, Rect panel, std::span&lt;const MenuItem&gt; items, MenuState&amp; st, Rect trigger);</code></pre>
+</article>
+<article class="decl" id="overlays-dropdownmenu">
+<h3><a href="#overlays-dropdownmenu"><span class="ns">sv::</span><code>DropdownMenu</code></a> <span class="kind">function</span></h3>
+<p>A trigger button that opens a menu under it (align start, 4 px). Returns the index activated, or -1.</p>
+<pre><code>inline int DropdownMenu(Ctx&amp; c, std::string_view id, Rect trigger, const ButtonProps&amp; button, MenuState&amp; st, std::span&lt;const MenuItem&gt; items, float minWidth = 128);</code></pre>
+</article>
+<article class="decl" id="overlays-contextmenu">
+<h3><a href="#overlays-contextmenu"><span class="ns">sv::</span><code>ContextMenu</code></a> <span class="kind">function</span></h3>
+<p>An area (dashed, with a hint) that opens a menu with the context-menu key or a right click (at the pointer, else at the area&#x27;s centre). Returns the index activated, or -1.</p>
+<pre><code>inline int ContextMenu(Ctx&amp; c, std::string_view id, Rect area, std::string_view hint, MenuState&amp; st, std::span&lt;const MenuItem&gt; items);</code></pre>
+</article>
+<article class="decl" id="overlays-menubarmenu">
+<h3><a href="#overlays-menubarmenu"><span class="ns">sv::</span><code>MenubarMenu</code></a> <span class="kind">type</span></h3>
+<pre><code>struct MenubarMenu {
+    std::string_view title;
+    std::span&lt;const MenuItem&gt; items;
+};</code></pre>
+</article>
+<article class="decl" id="overlays-menubarstate">
+<h3><a href="#overlays-menubarstate"><span class="ns">sv::</span><code>MenubarState</code></a> <span class="kind">type</span></h3>
+<pre><code>struct MenubarState {
+    int open = -1;
+    int highlight = -1;
+};</code></pre>
+</article>
+<article class="decl" id="overlays-menubarhit">
+<h3><a href="#overlays-menubarhit"><span class="ns">sv::</span><code>MenubarHit</code></a> <span class="kind">type</span></h3>
+<pre><code>struct MenubarHit {
+    int menu = -1, item = -1;
+};</code></pre>
+</article>
+<article class="decl" id="overlays-menubar">
+<h3><a href="#overlays-menubar"><span class="ns">sv::</span><code>Menubar</code></a> <span class="kind">function</span></h3>
+<p>h-9 rounded-md border bg-background p-1 shadow-xs; triggers px-2 py-1 text-sm font-medium rounded-sm (bg-accent while open). While a menu is open Left / Right move to the next menu.</p>
+<pre><code>inline MenubarHit Menubar(Ctx&amp; c, std::string_view id, Vec2 pos, std::span&lt;const MenubarMenu&gt; menus, MenubarState&amp; st);</code></pre>
+</article>
+<article class="decl" id="overlays-navlink">
+<h3><a href="#overlays-navlink"><span class="ns">sv::</span><code>NavLink</code></a> <span class="kind">type</span></h3>
+<pre><code>struct NavLink {
+    std::string_view title, description;
+};</code></pre>
+</article>
+<article class="decl" id="overlays-navmenuitem">
+<h3><a href="#overlays-navmenuitem"><span class="ns">sv::</span><code>NavMenuItem</code></a> <span class="kind">type</span></h3>
+<pre><code>struct NavMenuItem {
+    std::string_view title;
+    std::span&lt;const NavLink&gt; links;     // empty: a plain link
+    float width = 500;                  // the content panel&#x27;s width
+    int columns = 2;
+};</code></pre>
+</article>
+<article class="decl" id="overlays-navmenustate">
+<h3><a href="#overlays-navmenustate"><span class="ns">sv::</span><code>NavMenuState</code></a> <span class="kind">type</span></h3>
+<pre><code>struct NavMenuState {
+    int open = -1;
+};</code></pre>
+</article>
+<article class="decl" id="overlays-navigationmenu">
+<h3><a href="#overlays-navigationmenu"><span class="ns">sv::</span><code>NavigationMenu</code></a> <span class="kind">function</span></h3>
+<p>Triggers (h-9 px-4 rounded-md text-sm font-medium, chevron-down size-3 turning up when open) and, for the open one, a panel under it with its links in a grid (p-3 rounded-md: title font-medium, description muted, two lines). Each link takes focus; the d-pad moves around the grid. Returns {item, link} activated (link -1: a plain link).</p>
+<pre><code>inline MenubarHit NavigationMenu(Ctx&amp; c, std::string_view id, Vec2 pos, std::span&lt;const NavMenuItem&gt; items, NavMenuState&amp; st);</code></pre>
+</article>
+<article class="decl" id="overlays-selectstate">
+<h3><a href="#overlays-selectstate"><span class="ns">sv::</span><code>SelectState</code></a> <span class="kind">type</span></h3>
+<pre><code>struct SelectState {
+    bool open = false;
+    int highlight = -1;
+};</code></pre>
+</article>
+<article class="decl" id="overlays-select">
+<h3><a href="#overlays-select"><span class="ns">sv::</span><code>Select</code></a> <span class="kind">function</span></h3>
+<p>SelectTrigger: like an Input (h-9 rounded-md border-input px-3 text-sm, dark bg-input/30) with the value (or a muted placeholder) and a chevron-down at 50 %. SelectContent: a list as wide as the trigger, the selected option checked on the right. Returns true when the selection changed.</p>
+<pre><code>inline bool Select(Ctx&amp; c, std::string_view id, Rect trigger, std::span&lt;const std::string_view&gt; options, int&amp; selected, SelectState&amp; st, std::string_view placeholder = &quot;Select...&quot;);</code></pre>
+</article>
+<article class="decl" id="overlays-commandscore">
+<h3><a href="#overlays-commandscore"><span class="ns">sv::</span><code>CommandScore</code></a> <span class="kind">function</span></h3>
+<p>How well <code>query</code> matches <code>label</code> (cmdk&#x27;s idea, simplified): 0 when the query&#x27;s characters are not all in the label in order (case-insensitive); higher for a prefix, word starts and runs of consecutive characters, lower for gaps.</p>
+<pre><code>inline float CommandScore(std::string_view label, std::string_view query);</code></pre>
+</article>
+<article class="decl" id="overlays-commanditem">
+<h3><a href="#overlays-commanditem"><span class="ns">sv::</span><code>CommandItem</code></a> <span class="kind">type</span></h3>
+<pre><code>struct CommandItem {
+    std::string_view icon, label, shortcut;
+    bool disabled = false;
+};</code></pre>
+</article>
+<article class="decl" id="overlays-commandgroup">
+<h3><a href="#overlays-commandgroup"><span class="ns">sv::</span><code>CommandGroup</code></a> <span class="kind">type</span></h3>
+<pre><code>struct CommandGroup {
+    std::string_view heading;
+    std::span&lt;const CommandItem&gt; items;
+};</code></pre>
+</article>
+<article class="decl" id="overlays-commandstate">
+<h3><a href="#overlays-commandstate"><span class="ns">sv::</span><code>CommandState</code></a> <span class="kind">type</span></h3>
+<pre><code>struct CommandState {
+    TextState query;
+    int highlight = 0;      // in the filtered list
+    int top = 0;            // first row shown
+};</code></pre>
+</article>
+<article class="decl" id="overlays-commandhit">
+<h3><a href="#overlays-commandhit"><span class="ns">sv::</span><code>CommandHit</code></a> <span class="kind">type</span></h3>
+<pre><code>struct CommandHit {
+    int group = -1, item = -1;
+    bool Any() const { return item &gt;= 0; }
+};</code></pre>
+</article>
+<article class="decl" id="overlays-commandfilter">
+<h3><a href="#overlays-commandfilter"><span class="ns">sv::</span><code>CommandFilter</code></a> <span class="kind">function</span></h3>
+<p>The filtered rows: group, item (-1: the group&#x27;s heading) by group order, items by score.</p>
+<pre><code>inline std::vector&lt;std::pair&lt;int, int&gt;&gt; CommandFilter(std::span&lt;const CommandGroup&gt; groups, std::string_view query);</code></pre>
+</article>
+<article class="decl" id="overlays-command">
+<h3><a href="#overlays-command"><span class="ns">sv::</span><code>Command</code></a> <span class="kind">function</span></h3>
+<p>Command: a search input (border-b, search icon) over a list of groups (headings text-xs font-medium muted; items rounded-sm px-2 py-1.5 text-sm, the highlighted one bg-accent). Typing filters; Up / Down move the highlight; Enter runs it. Draws in r (bg-popover rounded-md border unless bare). Returns the item run.</p>
+<pre><code>inline CommandHit Command(Ctx&amp; c, std::string_view id, Rect r, CommandState&amp; st, std::span&lt;const CommandGroup&gt; groups, std::string_view placeholder = &quot;Type a command or search...&quot;, std::string_view empty = &quot;No results found.&quot;, bool bare = false);</code></pre>
+</article>
+<article class="decl" id="overlays-comboboxstate">
+<h3><a href="#overlays-comboboxstate"><span class="ns">sv::</span><code>ComboboxState</code></a> <span class="kind">type</span></h3>
+<pre><code>struct ComboboxState {
+    bool open = false;
+    CommandState command;
+};</code></pre>
+</article>
+<article class="decl" id="overlays-combobox">
+<h3><a href="#overlays-combobox"><span class="ns">sv::</span><code>Combobox</code></a> <span class="kind">function</span></h3>
+<p>An outline button (the value or placeholder, chevrons-up-down) opening a Command in a popover as wide as the button; running an option selects it (again: clears it, as in shadcn&#x27;s example). Returns true on change.</p>
+<pre><code>inline bool Combobox(Ctx&amp; c, std::string_view id, Rect trigger, std::span&lt;const std::string_view&gt; options, int&amp; selected, ComboboxState&amp; st, std::string_view placeholder = &quot;Select...&quot;, std::string_view search = &quot;Search...&quot;);</code></pre>
+</article>
+<article class="decl" id="overlays-popupframe">
+<h3><a href="#overlays-popupframe"><span class="ns">sv::</span><code>PopupFrame</code></a> <span class="kind">type</span></h3>
+<pre><code>struct PopupFrame {
+    bool visible = false;
+    Rect panel, body;     // body: the panel inset by its padding
+    Id scope = 0;
+    float savedOpacity = 1;
+};</code></pre>
+</article>
+<article class="decl" id="overlays-beginpopover">
+<h3><a href="#overlays-beginpopover"><span class="ns">sv::</span><code>BeginPopover</code></a> <span class="kind">function</span></h3>
+<p>A w-72 p-4 popover next to <code>anchor</code> while <code>open</code> (it takes the keys; Esc closes it). Draw its content in frame.body, then call EndPopup(c) when frame.visible.</p>
+<pre><code>inline PopupFrame BeginPopover(Ctx&amp; c, std::string_view id, Rect anchor, bool&amp; open, Vec2 size =;</code></pre>
+</article>
+<article class="decl" id="overlays-endpopup">
+<h3><a href="#overlays-endpopup"><span class="ns">sv::</span><code>EndPopup</code></a> <span class="kind">function</span></h3>
+<pre><code>inline void EndPopup(Ctx&amp; c);</code></pre>
+</article>
+<article class="decl" id="overlays-beginhovercard">
+<h3><a href="#overlays-beginhovercard"><span class="ns">sv::</span><code>BeginHoverCard</code></a> <span class="kind">function</span></h3>
+<p>Opens after <code>anchorId</code> has been focused or hovered for 400 ms (w-64 p-4, centred under it); it does not take the keys. Draw in frame.body, then EndPopup(c) when visible.</p>
+<pre><code>inline PopupFrame BeginHoverCard(Ctx&amp; c, Id anchorId, Rect anchor, bool anchorActive, Vec2 size =;</code></pre>
+</article>
+<article class="decl" id="overlays-endhovercard">
+<h3><a href="#overlays-endhovercard"><span class="ns">sv::</span><code>EndHoverCard</code></a> <span class="kind">function</span></h3>
+<pre><code>inline void EndHoverCard(Ctx&amp; c, const PopupFrame&amp; f);</code></pre>
+</article>
+<article class="decl" id="overlays-tooltip">
+<h3><a href="#overlays-tooltip"><span class="ns">sv::</span><code>Tooltip</code></a> <span class="kind">function</span></h3>
+<p>After <code>anchorId</code> has been focused or hovered for <code>delayMs</code>: bg-foreground text-background rounded-md px-3 py-1.5 text-xs with an arrow, on <code>side</code> of the anchor.</p>
+<pre><code>inline void Tooltip(Ctx&amp; c, Id anchorId, Rect anchor, bool anchorActive, std::string_view text_, Side side = Side::Top, float delayMs = 300);</code></pre>
+</article>
+<article class="decl" id="overlays-dialogprops">
+<h3><a href="#overlays-dialogprops"><span class="ns">sv::</span><code>DialogProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct DialogProps {
+    std::string_view title;             // text-lg font-semibold leading-none
+    std::string_view description;       // text-sm muted
+    float width = 512;                  // sm:max-w-lg
+    float bodyHeight = 0;               // room for the caller&#x27;s content between the header and the footer
+    bool footer = true;                 // a 36 px footer row (DialogFooter)
+    bool closeButton = true;            // the x at top-4 right-4
+};</code></pre>
+</article>
+<article class="decl" id="overlays-dialogframe">
+<h3><a href="#overlays-dialogframe"><span class="ns">sv::</span><code>DialogFrame</code></a> <span class="kind">type</span></h3>
+<pre><code>struct DialogFrame : PopupFrame {
+    Rect footer;                        // lay DialogFooter&#x27;s buttons out in it (right-aligned)
+    bool closing = false;               // fading out: draw, but do not act
+};</code></pre>
+</article>
+<article class="decl" id="overlays-scrim">
+<h3><a href="#overlays-scrim"><span class="ns">sv::detail::</span><code>Scrim</code></a> <span class="kind">function</span></h3>
+<pre><code>inline void Scrim(Ui&amp; ui, float k);</code></pre>
+</article>
+<article class="decl" id="overlays-header">
+<h3><a href="#overlays-header"><span class="ns">sv::detail::</span><code>Header</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float Header(Ui&amp; ui, Rect r, std::string_view title, std::string_view desc, Align a = Align::Left);</code></pre>
+</article>
+<article class="decl" id="overlays-dialogheight">
+<h3><a href="#overlays-dialogheight"><span class="ns">sv::</span><code>DialogHeight</code></a> <span class="kind">function</span></h3>
+<pre><code>inline float DialogHeight(Ui&amp; ui, const DialogProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="overlays-begindialog">
+<h3><a href="#overlays-begindialog"><span class="ns">sv::</span><code>BeginDialog</code></a> <span class="kind">function</span></h3>
+<p>A centred modal: the scrim (black/50), bg-background border rounded-lg p-6 shadow-lg, the header, <code>bodyHeight</code> of room for the caller, a footer row. Esc or the x closes it. Draw content in frame.body and buttons in frame.footer (DialogFooter), then EndDialog(c) when frame.visible.</p>
+<pre><code>inline DialogFrame BeginDialog(Ctx&amp; c, std::string_view id, bool&amp; open, const DialogProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="overlays-dialogfooter">
+<h3><a href="#overlays-dialogfooter"><span class="ns">sv::</span><code>DialogFooter</code></a> <span class="kind">function</span></h3>
+<p>The footer&#x27;s buttons right-aligned, 8 px apart (the first is leftmost). Returns the index activated, or -1.</p>
+<pre><code>inline int DialogFooter(Ctx&amp; c, Rect footer, std::span&lt;const ButtonProps&gt; buttons, bool stacked = false);</code></pre>
+</article>
+<article class="decl" id="overlays-enddialog">
+<h3><a href="#overlays-enddialog"><span class="ns">sv::</span><code>EndDialog</code></a> <span class="kind">function</span></h3>
+<pre><code>inline void EndDialog(Ctx&amp; c, const DialogFrame&amp; f);</code></pre>
+</article>
+<article class="decl" id="overlays-alertdialogresult">
+<h3><a href="#overlays-alertdialogresult"><span class="ns">sv::</span><code>AlertDialogResult</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class AlertDialogResult { None, Cancel, Action };</code></pre>
+</article>
+<article class="decl" id="overlays-alertdialog">
+<h3><a href="#overlays-alertdialog"><span class="ns">sv::</span><code>AlertDialog</code></a> <span class="kind">function</span></h3>
+<p>A modal that asks: title, description, Cancel (outline; focused first) and the action (default, or destructive).</p>
+<pre><code>inline AlertDialogResult AlertDialog(Ctx&amp; c, std::string_view id, bool&amp; open, std::string_view title, std::string_view description, std::string_view cancel = &quot;Cancel&quot;, std::string_view action = &quot;Continue&quot;, bool destructive = false);</code></pre>
+</article>
+<article class="decl" id="overlays-sheetprops">
+<h3><a href="#overlays-sheetprops"><span class="ns">sv::</span><code>SheetProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct SheetProps {
+    Side side = Side::Right;
+    float size = 384;                   // sm:max-w-sm (left / right) or the height (top / bottom)
+    std::string_view title, description;
+    float footerHeight = 36;            // 0: none
+    Rect screen{0, 0, Ui::kRefW, Ui::kRefH};   // the edges it slides from
+};</code></pre>
+</article>
+<article class="decl" id="overlays-beginsheet">
+<h3><a href="#overlays-beginsheet"><span class="ns">sv::</span><code>BeginSheet</code></a> <span class="kind">function</span></h3>
+<p>A panel sliding in from a screen edge over the scrim: bg-background, a border on its inner edge, shadow-lg; header p-4 (title font-semibold, description muted); the footer at the bottom (mt-auto p-4). Esc or the x closes it.</p>
+<pre><code>inline DialogFrame BeginSheet(Ctx&amp; c, std::string_view id, bool&amp; open, const SheetProps&amp; p);</code></pre>
+</article>
+<article class="decl" id="overlays-drawerprops">
+<h3><a href="#overlays-drawerprops"><span class="ns">sv::</span><code>DrawerProps</code></a> <span class="kind">type</span></h3>
+<pre><code>struct DrawerProps {
+    std::string_view title, description;
+    float height = 0;                   // 0: fit the content (bodyHeight + header + footer)
+    float bodyHeight = 120;
+    float contentWidth = 384;           // mx-auto w-full max-w-sm
+    float footerHeight = 80;            // stacked buttons (Submit, Cancel): 2 x 36 + 8
+    Rect screen{0, 0, Ui::kRefW, Ui::kRefH};   // the bottom edge it rises from
+};</code></pre>
+</article>
+<article class="decl" id="overlays-begindrawer">
+<h3><a href="#overlays-begindrawer"><span class="ns">sv::</span><code>BeginDrawer</code></a> <span class="kind">function</span></h3>
+<p>A bottom sheet: rounded-t-lg border-t bg-background with the grab handle (h-2 w-[100px] rounded-full bg-muted), a centred header, the body and a footer of stacked buttons, all max-w-sm in the middle.</p>
+<pre><code>inline DialogFrame BeginDrawer(Ctx&amp; c, std::string_view id, bool&amp; open, const DrawerProps&amp; p);</code></pre>
+</article>
+</section>
+<section class="api-header" id="sonner">
+<h2><code>&lt;shadcn_vi/sonner.hpp&gt;</code></h2>
+<p>shadcn-vi Sonner: a stack of toasts in a screen corner. Push toasts from anywhere; draw the Toaster once a frame (after everything else, or inside a Ctx frame: it draws in its own layer on top).</p>
+<pre><code>sv::Toaster toaster;</code></pre>
+<p>toaster.Push({sv::ToastKind::Success, &quot;Event has been created&quot;, &quot;Sunday, December 03 at 9:00 AM&quot;}, nowMs); every frame:  toaster.Draw(ctx);   // returns the id of a toast whose action was run</p>
+<article class="decl" id="sonner-toastkind">
+<h3><a href="#sonner-toastkind"><span class="ns">sv::</span><code>ToastKind</code></a> <span class="kind">type</span></h3>
+<pre><code>enum class ToastKind { Default, Success, Error, Info, Warning, Loading };</code></pre>
+</article>
+<article class="decl" id="sonner-toastdata">
+<h3><a href="#sonner-toastdata"><span class="ns">sv::</span><code>ToastData</code></a> <span class="kind">type</span></h3>
+<pre><code>struct ToastData {
+    ToastKind kind = ToastKind::Default;
+    std::string title;
+    std::string description;
+    std::string action;             // a small primary button (&quot;Undo&quot;); empty: none
+    float durationMs = 4000;        // 0: until dismissed (a Loading toast stays until Update)
+};</code></pre>
+</article>
+<article class="decl" id="sonner-toaster">
+<h3><a href="#sonner-toaster"><span class="ns">sv::</span><code>Toaster</code></a> <span class="kind">type</span></h3>
+<pre><code>class Toaster {
+    ToastPosition position = ToastPosition::BottomRight;
+    float width = 356, margin = 24;
+    Rect area{0, 0, Ui::kRefW, Ui::kRefH};   // the corner is this rect&#x27;s
+    int visible = 3;                // how many show (the rest wait)
+    bool expanded = false;          // true: all visible toasts laid out (Sonner&#x27;s hover state); false: stacked
+
+    // Adds a toast; returns its id (for Update / Dismiss).
+    int Push(ToastData d, double nowMs) { ... }
+    // Replaces a toast&#x27;s content (a Loading toast turning into Success), restarting its timer.
+    void Update(int id, ToastData d, double nowMs) { ... }
+    void Dismiss(int id) { ... }
+    std::size_t Count() const { return toasts_.size(); }
+
+    // Draws the stack (newest in front). The front toast&#x27;s action button takes focus with the rest of the frame&#x27;s
+    // items; returns the id of the toast whose action was run (that toast is dismissed), or -1.
+    int Draw(Ctx&amp; c) { ... }
+};</code></pre>
+</article>
+</section>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>shadcn-vi is MIT licensed. The design follows <a href="https://ui.shadcn.com">shadcn/ui</a> (MIT) and the icon
+shapes follow <a href="https://lucide.dev">Lucide</a> (ISC).</p>
+<p>Not affiliated with or endorsed by shadcn, Vercel, Lucide, Rockstar Games or Take-Two Interactive.</p>
+<p><a href="https://github.com/dazacode/shadcn-vi">Source on GitHub</a> &middot; <a href="https://github.com/dazacode/shadcn-vi/blob/main/CHANGELOG.md">Changelog</a>
+&middot; <a href="https://github.com/dazacode/shadcn-vi/issues">Issues</a></p>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# shadcn-vi's C++ style, as written in include/shadcn_vi/*.hpp: 4-space indent, 120 columns, attached braces,
+# short functions / ifs / case labels kept on one line, namespaces not indented. Not enforced by CI; use it for
+# new code and leave existing hand-aligned blocks (tables, trailing comments) alone.
+Language: Cpp
+BasedOnStyle: Google
+Standard: c++20
+IndentWidth: 4
+ContinuationIndentWidth: 4
+ConstructorInitializerIndentWidth: 4
+ColumnLimit: 120
+AccessModifierOffset: -4
+IndentCaseLabels: true
+NamespaceIndentation: None
+FixNamespaceComments: true
+DerivePointerAlignment: false
+PointerAlignment: Left
+ReferenceAlignment: Left
+BreakBeforeBraces: Attach
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortBlocksOnASingleLine: Always
+AllowShortLambdasOnASingleLine: All
+AllowShortEnumsOnASingleLine: true
+AlignTrailingComments:
+  Kind: Leave
+ReflowComments: false
+SpacesBeforeTrailingComments: 3
+AlignConsecutiveAssignments: None
+AlignConsecutiveDeclarations: None
+BreakConstructorInitializers: BeforeColon
+PackConstructorInitializers: CurrentLine
+# windows.h must come before objidl.h and gdiplus.h, so includes keep their written order.
+SortIncludes: Never
+IncludeBlocks: Preserve

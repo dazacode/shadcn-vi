@@ -1,0 +1,69 @@
+<!--
+title: shadcn-vi: shadcn/ui components for GTA VI ScriptHook mods (C++20, header-only)
+description: shadcn-vi is a header-only C++20 UI library that brings the shadcn/ui design system to GTA 6 mods made with ScriptHook VI: immediate-mode menus, overlays, Lucide icons and Unicode text.
+-->
+<section class="hero">
+<h1>shadcn/ui for GTA VI mods</h1>
+<p class="lede">shadcn-vi is a header-only C++20 library that draws the shadcn/ui design system inside GTA VI. It is
+made for mods built on ScriptHook VI. Every component is drawn with the three primitives a ScriptHook VI mod has:
+a solid rectangle, a line of text and a tinted image. You call it every frame, in immediate mode, so a mod's menu
+or overlay keeps no widget tree and needs no extra DLL or Direct3D hook.</p>
+<div class="actions">
+<a class="btn btn-primary" href="getting-started.html">Get started</a>
+<a class="btn btn-outline" href="components.html">Browse components</a>
+<a class="btn btn-outline" href="https://github.com/dazacode/shadcn-vi">GitHub</a>
+</div>
+</section>
+
+<figure class="hero-image">
+<img src="images/hero.png" alt="shadcn-vi components drawn over a GTA VI scene" width="1280" height="640">
+</figure>
+
+<h2>What you get</h2>
+<ul class="features">
+<li><h3>The shadcn/ui component set</h3><p>Buttons, cards, dialogs, menus, tabs, tables, sliders, toasts and the
+rest of shadcn/ui, with the same sizes, spacing and tokens in pixels.</p></li>
+<li><h3>Header-only C++20</h3><p>Add <code>include/</code> to your include path, or link
+<code>shadcn_vi::shadcn_vi</code> with CMake. Every texture is embedded in a header.</p></li>
+<li><h3>Themes</h3><p>shadcn's base colours (zinc, slate, stone, neutral, gray) and colour themes, in dark or light.
+You can swap them at runtime, and a brand accent can be set on top.</p></li>
+<li><h3>Lucide icons</h3><p>Icons drawn on Lucide's 24-unit grid with 2-unit round strokes, pre-rendered at 16, 20,
+24 and 32 px.</p></li>
+<li><h3>Unicode text</h3><p>The game's fonts stop at Latin-1. Strings with CJK, Korean, Cyrillic, Greek, Arabic or
+Thai go through DirectWrite with system font fallback.</p></li>
+<li><h3>Offline previews</h3><p>A GDI+ backend renders the same layout code to PNG, so you can design a mod's UI
+without starting the game. Every image on this site comes from it.</p></li>
+<li><h3>Keyboard and controller input</h3><p>An immediate-mode focus model: tab order, arrow and d-pad navigation,
+and popups that keep focus until they close. IDs come from labels, as in Dear ImGui.</p></li>
+<li><h3>Small backend interface</h3><p>Five virtual functions: rect, text, image, text width and texture load.
+Tests record the calls, and other renderers can be added.</p></li>
+</ul>
+
+<h2>A card in a few lines</h2>
+<pre><code>#include &lt;shadcn_vi/shadcn_vi.hpp&gt;
+#include &lt;shadcn_vi/backend_shvi.hpp&gt;
+
+sv::ShviBackend backend;
+sv::Ui ui(backend, sv::Theme::Zinc());
+
+// once, from the script fiber: writes the embedded textures so texture_load can read them
+ui.Init(dataDir / "shadcn-vi");
+
+// every frame
+const sv::Rect card = sv::Card(ui, {1496, 24, 400, 132});
+sv::Text(ui, {card.x + 24, card.y + 24}, "My mod", {sv::text::sm.Medium()});
+sv::MutedText(ui, {card.x + 24, card.y + 44}, "Drawn with shadcn-vi");
+sv::Badge(ui, {card.x + 24, card.y + 76}, "Ready", {.variant = sv::BadgeVariant::Secondary});</code></pre>
+<p>Units are pixels of a 1920x1080 screen, so shadcn's px values carry over unchanged. The context scales to the
+real resolution and snaps edges to whole pixels. See <a href="getting-started.html">Getting started</a> for a
+complete mod.</p>
+
+<h2>Used by</h2>
+<p>The Spotify Radio mod for GTA VI draws its now-playing panel and toasts with shadcn-vi.</p>
+<figure>
+<img src="images/player.png" alt="The Spotify Radio mod's now-playing panel drawn with shadcn-vi" loading="lazy">
+</figure>
+
+<h2>Status</h2>
+<p>shadcn-vi targets the ScriptHook VI SDK 0.4.0 on Windows. ScriptHook VI is for story mode only. shadcn-vi only
+draws UI and does not touch game state. Read the <a href="faq.html">FAQ</a> for the details.</p>

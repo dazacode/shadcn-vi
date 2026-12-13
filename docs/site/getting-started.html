@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started: shadcn-vi in a GTA VI ScriptHook mod | shadcn-vi</title>
+<meta name="description" content="Add shadcn-vi to a GTA VI ScriptHook mod with CMake FetchContent or add_subdirectory, then draw a shadcn/ui card from the script fiber. A complete minimal ScriptHookVI mod example.">
+<link rel="canonical" href="https://dazacode.github.io/shadcn-vi/getting-started.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#09090b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="shadcn-vi">
+<meta property="og:title" content="Getting started: shadcn-vi in a GTA VI ScriptHook mod | shadcn-vi">
+<meta property="og:description" content="Add shadcn-vi to a GTA VI ScriptHook mod with CMake FetchContent or add_subdirectory, then draw a shadcn/ui card from the script fiber. A complete minimal ScriptHookVI mod example.">
+<meta property="og:url" content="https://dazacode.github.io/shadcn-vi/getting-started.html">
+<meta property="og:image" content="https://dazacode.github.io/shadcn-vi/images/hero.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="shadcn-vi: shadcn/ui components drawn in a GTA VI ScriptHook mod">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Getting started: shadcn-vi in a GTA VI ScriptHook mod | shadcn-vi">
+<meta name="twitter:description" content="Add shadcn-vi to a GTA VI ScriptHook mod with CMake FetchContent or add_subdirectory, then draw a shadcn/ui card from the script fiber. A complete minimal ScriptHookVI mod example.">
+<meta name="twitter:image" content="https://dazacode.github.io/shadcn-vi/images/hero.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Add shadcn-vi to a GTA VI ScriptHook mod with CMake FetchContent or add_subdirectory, then draw a shadcn/ui card from the script fiber. A complete minimal ScriptHookVI mod example.",
+  "url": "https://dazacode.github.io/shadcn-vi/getting-started.html",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "shadcn-vi",
+    "url": "https://dazacode.github.io/shadcn-vi/"
+  },
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "shadcn-vi",
+    "codeRepository": "https://github.com/dazacode/shadcn-vi"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="./"><img src="favicon.svg" alt="" width="24" height="24"><span>shadcn-vi</span></a>
+<nav aria-label="Main"><ul>
+<li><a href="./">Overview</a></li>
+<li><a href="getting-started.html" aria-current="page">Getting started</a></li>
+<li><a href="components.html">Components</a></li>
+<li><a href="theming.html">Theming</a></li>
+<li><a href="api.html">API reference</a></li>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="https://github.com/dazacode/shadcn-vi">GitHub</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main" class="wrap">
+<div class="page-head">
+<h1>Getting started</h1>
+<p class="lede">This page takes you from an empty folder to a ScriptHook VI mod that draws a shadcn card in GTA VI.
+It takes about five minutes if you already have Visual Studio.</p>
+</div>
+
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>A C++20 compiler. For the game, that means MSVC on Windows: Visual Studio 2022 or newer, x64.</li>
+<li>CMake 3.24 or newer (the ScriptHook VI SDK asks for it).</li>
+<li>The <a href="https://github.com/modpapi/scripthook-vi/releases/tag/v0.4.0">ScriptHook VI SDK 0.4.0</a>
+(<code>shvi-sdk-0.4.0.zip</code>), unpacked anywhere.</li>
+</ul>
+
+<h2 id="install">Add the library</h2>
+<h3>CMake FetchContent</h3>
+<pre><code>include(FetchContent)
+FetchContent_Declare(shadcn_vi
+  GIT_REPOSITORY https://github.com/dazacode/shadcn-vi.git
+  GIT_TAG        v1.0.0)
+FetchContent_MakeAvailable(shadcn_vi)
+
+target_link_libraries(my_mod PRIVATE shadcn_vi::shadcn_vi)</code></pre>
+
+<h3>add_subdirectory</h3>
+<p>Clone or vendor the repository (a git submodule works well), then:</p>
+<pre><code>add_subdirectory(third_party/shadcn-vi)
+target_link_libraries(my_mod PRIVATE shadcn_vi::shadcn_vi)</code></pre>
+<p>When shadcn-vi is not the top-level project, it defines only the interface target. The tests and the preview
+are skipped.</p>
+
+<h3>Without CMake</h3>
+<p>Add <code>include/</code> to the include path and compile as C++20. With MSVC, also pass <code>/utf-8</code> so
+UTF-8 string literals stay UTF-8. <code>text_dwrite.hpp</code> links its Windows libraries through
+<code>#pragma comment(lib, ...)</code>, so there is nothing else to add.</p>
+
+<h2 id="mod">A minimal mod</h2>
+<p><code>CMakeLists.txt</code>:</p>
+<pre><code>cmake_minimum_required(VERSION 3.24)
+project(my_mod LANGUAGES C CXX)
+
+set(SHVI_SDK "C:/sdk/shvi-sdk-0.4.0" CACHE PATH "Unpacked shvi-sdk-0.4.0")
+include(${SHVI_SDK}/sdk/cmake/ShviMod.cmake)
+
+include(FetchContent)
+FetchContent_Declare(shadcn_vi GIT_REPOSITORY https://github.com/dazacode/shadcn-vi.git GIT_TAG v1.0.0)
+FetchContent_MakeAvailable(shadcn_vi)
+
+shvi_add_mod(my_mod SOURCES main.cpp)   # builds my_mod.asi
+target_link_libraries(my_mod PRIVATE shadcn_vi::shadcn_vi)
+if(MSVC)
+  target_compile_options(my_mod PRIVATE /utf-8)
+endif()</code></pre>
+
+<p><code>main.cpp</code>:</p>
+<pre><code>// A ScriptHook VI mod that draws a shadcn card in the top-right corner of the screen.
+#include &lt;shvi/platform.h&gt;
+#include &lt;shvi/shvi.hpp&gt;
+
+#include &lt;shadcn_vi/backend_shvi.hpp&gt;
+#include &lt;shadcn_vi/shadcn_vi.hpp&gt;
+
+#include &lt;filesystem&gt;
+
+namespace {
+
+sv::ShviBackend g_backend;
+sv::Ui g_ui(g_backend, sv::Theme::Zinc());
+
+void ScriptMain(void*) {
+    // The "shvi" folder next to the game, with a trailing separator.
+    char dir[1024] = {};
+    shvi_mod_data_dir(dir, sizeof(dir));
+    g_ui.Init(std::filesystem::path(dir) / "my-mod" / "shadcn-vi");   // writes the textures once
+
+    for (;;) {
+        const sv::Rect card = sv::Card(g_ui, {1496, 24, 400, 132});
+        const sv::Rect in = card.Inset(24);
+        sv::Text(g_ui, {in.x, in.y}, "My mod", {sv::text::sm.Medium()});
+        sv::MutedText(g_ui, {in.x, in.y + 20}, "Drawn with shadcn-vi");
+        sv::Badge(g_ui, {in.x, in.y + 52}, "Ready", {.variant = sv::BadgeVariant::Secondary});
+        sv::KeyHint(g_ui, {in.x + 80, in.y + 53}, {"F5"}, "Open menu");
+        shvi::wait(0);   // next frame
+    }
+}
+
+}  // namespace
+
+extern "C" SHVI_PLUGIN_EXPORT int shvi_plugin_load(const shvi_api* a) {
+    if (!shvi_api_compatible(a)) return SHVI_E_ABI_MISMATCH;
+    shvi::api() = a;
+    return a-&gt;script_register(SHVI_THIS_MODULE, ScriptMain, nullptr);
+}</code></pre>
+
+<p>Build it with <code>cmake -S . -B build -A x64 &amp;&amp; cmake --build build --config Release</code>. Then copy
+<code>my_mod.asi</code> to <code>&lt;game&gt;\shvi\plugins\</code>.</p>
+
+<h2 id="setup">What the setup calls do</h2>
+<table>
+<thead><tr><th>Call</th><th>When</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><code>ui.Init(dir)</code></td><td>Once, from the script fiber</td><td>The rounded corners, shadows and icons are PNGs
+embedded in <code>assets.hpp</code>. <code>texture_load</code> reads files by path, so <code>Init</code> writes
+them to <code>dir</code>. Files already there with the right size are kept. Textures load lazily on first use.</td></tr>
+<tr><td><code>ui.SetScreen(w, h)</code></td><td>Once, or when the resolution changes</td><td>Layout stays in 1920x1080
+reference pixels. The real size is used to snap edges to whole pixels. The default is 1920x1080.</td></tr>
+<tr><td><code>ui.SetTextFallback(&amp;text)</code></td><td>Once, optional</td><td>Draws strings the game's fonts cannot
+draw (see <a href="#unicode">Unicode text</a>).</td></tr>
+<tr><td><code>ui.Shutdown()</code></td><td>At unload</td><td>Stops and joins the text fallback's worker thread.</td></tr>
+</tbody>
+</table>
+
+<h2 id="coordinates">Coordinates and immediate mode</h2>
+<p>Every position and size is in pixels of a 1920x1080 screen with the origin at the top left. shadcn's Tailwind
+values therefore carry over directly: <code>p-4</code> is 16, <code>h-9</code> is 36 and <code>rounded-md</code> is
+the theme's radius minus 2. Layouts assume 16:9.</p>
+<p>Components are functions. Call each one every frame with where it goes and its props. Each returns the
+<code>Rect</code> it drew, so layouts can chain from it. <code>Rect::CutTop</code>, <code>CutLeft</code> and the
+<code>Row</code> and <code>Column</code> helpers in <code>layout.hpp</code> divide space the way flexbox would.</p>
+
+<h2 id="input">Input and focus</h2>
+<p>Static pieces such as cards, text and badges need only the <code>Ui</code>. Interactive components also take an
+<code>sv::Ctx</code>, the input and focus layer in <code>input.hpp</code>. Give it the frame's input, draw, and end
+the frame:</p>
+<pre><code>#include &lt;shadcn_vi/input_shvi.hpp&gt;
+
+sv::ShviInput keys;   // in shvi_plugin_load: a-&gt;keyboard_register(&amp;sv::ShviInput::OnKey, &amp;keys);
+sv::Ctx ctx(g_ui);
+
+// every frame, in the script loop
+ctx.Begin(keys.Poll(nowMs));
+// ... components ...
+ctx.End();            // draws popups and menus on top</code></pre>
+<p>Focus moves in submission order with Tab and Shift+Tab, and spatially with the arrows or the d-pad. Enter, Space
+or Cross activates, and Esc or Circle closes the topmost popup. IDs come from labels and an ID stack, as in Dear
+ImGui: <code>"Save##toolbar"</code> shows "Save". Use <code>ctx.PushID</code> and <code>ctx.PopID</code> around
+repeated items. Focus rings show only when focus came from the keyboard or pad.</p>
+
+<h2 id="unicode">Unicode text</h2>
+<p>The game's text renderer uses Dear ImGui font atlases that hold U+0020 to U+00FF only, so anything outside
+Latin-1 draws as boxes. <code>text_dwrite.hpp</code> fixes this. A string that holds any such code point is laid out
+with DirectWrite, using the system's font fallback. It is rendered white at 2x on a worker thread, saved as a PNG
+and drawn tinted on the engine text's baseline. Truncation follows grapheme clusters.</p>
+<pre><code>#include &lt;shadcn_vi/text_dwrite.hpp&gt;
+
+sv::DWriteText text;
+text.SetCacheDir(dataDir / "shadcn-vi" / "text");
+ui.SetTextFallback(&amp;text);
+// ...
+ui.Shutdown();   // at unload</code></pre>
+
+<h2 id="preview">Previews without the game</h2>
+<p><code>backend_gdiplus.hpp</code> renders the same calls to a PNG with GDI+. It uses the same fonts and the
+SDK's advance-width table, so a layout looks in the preview as it does in game. The repository's
+<code>preview</code> target renders every image on this site:</p>
+<pre><code>build.cmd
+:: or
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSHVI_SDK=C:/sdk/shvi-sdk-0.4.0
+cmake --build build
+ctest --test-dir build --output-on-failure
+cmake --build build --target preview</code></pre>
+
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="components.html">Components</a>: every component with its preview.</li>
+<li><a href="theming.html">Theming</a>: presets, light and dark, brand colour, radius.</li>
+<li><a href="api.html">API reference</a>: every declaration, from the headers.</li>
+</ul>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>shadcn-vi is MIT licensed. The design follows <a href="https://ui.shadcn.com">shadcn/ui</a> (MIT) and the icon
+shapes follow <a href="https://lucide.dev">Lucide</a> (ISC).</p>
+<p>Not affiliated with or endorsed by shadcn, Vercel, Lucide, Rockstar Games or Take-Two Interactive.</p>
+<p><a href="https://github.com/dazacode/shadcn-vi">Source on GitHub</a> &middot; <a href="https://github.com/dazacode/shadcn-vi/blob/main/CHANGELOG.md">Changelog</a>
+&middot; <a href="https://github.com/dazacode/shadcn-vi/issues">Issues</a></p>
+</div>
+</footer>
+</body>
+</html>

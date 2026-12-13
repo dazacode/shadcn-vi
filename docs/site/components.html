@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Components: shadcn/ui for GTA VI mods | shadcn-vi</title>
+<meta name="description" content="The 56 shadcn/ui components in shadcn-vi, a C++20 UI library for GTA VI ScriptHook mods, each with a rendered preview.">
+<link rel="canonical" href="https://dazacode.github.io/shadcn-vi/components.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#09090b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="shadcn-vi">
+<meta property="og:title" content="Components: shadcn/ui for GTA VI mods | shadcn-vi">
+<meta property="og:description" content="The 56 shadcn/ui components in shadcn-vi, a C++20 UI library for GTA VI ScriptHook mods, each with a rendered preview.">
+<meta property="og:url" content="https://dazacode.github.io/shadcn-vi/components.html">
+<meta property="og:image" content="https://dazacode.github.io/shadcn-vi/images/hero.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="shadcn-vi: shadcn/ui components drawn in a GTA VI ScriptHook mod">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Components: shadcn/ui for GTA VI mods | shadcn-vi">
+<meta name="twitter:description" content="The 56 shadcn/ui components in shadcn-vi, a C++20 UI library for GTA VI ScriptHook mods, each with a rendered preview.">
+<meta name="twitter:image" content="https://dazacode.github.io/shadcn-vi/images/hero.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "The 56 shadcn/ui components in shadcn-vi, a C++20 UI library for GTA VI ScriptHook mods, each with a rendered preview.",
+  "url": "https://dazacode.github.io/shadcn-vi/components.html",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "shadcn-vi",
+    "url": "https://dazacode.github.io/shadcn-vi/"
+  },
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "shadcn-vi",
+    "codeRepository": "https://github.com/dazacode/shadcn-vi"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="./"><img src="favicon.svg" alt="" width="24" height="24"><span>shadcn-vi</span></a>
+<nav aria-label="Main"><ul>
+<li><a href="./">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="components.html" aria-current="page">Components</a></li>
+<li><a href="theming.html">Theming</a></li>
+<li><a href="api.html">API reference</a></li>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="https://github.com/dazacode/shadcn-vi">GitHub</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main" class="wrap">
+<div class="page-head">
+<h1>Components</h1>
+<p class="lede">56 components that follow shadcn/ui, redrawn for ScriptHook VI with rectangles, text and
+images.
+Each preview is rendered offline by the GDI+ preview backend from the same layout code a mod runs in game.</p>
+</div>
+<div class="gallery">
+<figure><a href="images/components/gallery-dark.png"><img src="images/components/gallery-dark.png" alt="Every shadcn-vi component, dark theme" loading="lazy"></a><figcaption>Dark theme</figcaption></figure>
+<figure><a href="images/components/gallery-light.png"><img src="images/components/gallery-light.png" alt="Every shadcn-vi component, light theme" loading="lazy"></a><figcaption>Light theme</figcaption></figure>
+</div>
+<ul class="component-grid">
+<li><a href="#accordion"><img src="images/components/accordion.png" alt="" loading="lazy" width="400" height="225"><span>Accordion</span></a></li>
+<li><a href="#alert"><img src="images/components/alert.png" alt="" loading="lazy" width="400" height="225"><span>Alert</span></a></li>
+<li><a href="#alert-dialog"><img src="images/components/alert-dialog.png" alt="" loading="lazy" width="400" height="225"><span>Alert Dialog</span></a></li>
+<li><a href="#aspect-ratio"><img src="images/components/aspect-ratio.png" alt="" loading="lazy" width="400" height="225"><span>Aspect Ratio</span></a></li>
+<li><a href="#avatar"><img src="images/components/avatar.png" alt="" loading="lazy" width="400" height="225"><span>Avatar</span></a></li>
+<li><a href="#badge"><img src="images/components/badge.png" alt="" loading="lazy" width="400" height="225"><span>Badge</span></a></li>
+<li><a href="#breadcrumb"><img src="images/components/breadcrumb.png" alt="" loading="lazy" width="400" height="225"><span>Breadcrumb</span></a></li>
+<li><a href="#button"><img src="images/components/button.png" alt="" loading="lazy" width="400" height="225"><span>Button</span></a></li>
+<li><a href="#button-group"><img src="images/components/button-group.png" alt="" loading="lazy" width="400" height="225"><span>Button Group</span></a></li>
+<li><a href="#calendar"><img src="images/components/calendar.png" alt="" loading="lazy" width="400" height="225"><span>Calendar</span></a></li>
+<li><a href="#card"><img src="images/components/card.png" alt="" loading="lazy" width="400" height="225"><span>Card</span></a></li>
+<li><a href="#carousel"><img src="images/components/carousel.png" alt="" loading="lazy" width="400" height="225"><span>Carousel</span></a></li>
+<li><a href="#chart"><img src="images/components/chart.png" alt="" loading="lazy" width="400" height="225"><span>Chart</span></a></li>
+<li><a href="#checkbox"><img src="images/components/checkbox.png" alt="" loading="lazy" width="400" height="225"><span>Checkbox</span></a></li>
+<li><a href="#collapsible"><img src="images/components/collapsible.png" alt="" loading="lazy" width="400" height="225"><span>Collapsible</span></a></li>
+<li><a href="#combobox"><img src="images/components/combobox.png" alt="" loading="lazy" width="400" height="225"><span>Combobox</span></a></li>
+<li><a href="#command"><img src="images/components/command.png" alt="" loading="lazy" width="400" height="225"><span>Command</span></a></li>
+<li><a href="#context-menu"><img src="images/components/context-menu.png" alt="" loading="lazy" width="400" height="225"><span>Context Menu</span></a></li>
+<li><a href="#data-table"><img src="images/components/data-table.png" alt="" loading="lazy" width="400" height="225"><span>Data Table</span></a></li>
+<li><a href="#date-picker"><img src="images/components/date-picker.png" alt="" loading="lazy" width="400" height="225"><span>Date Picker</span></a></li>
+<li><a href="#dialog"><img src="images/components/dialog.png" alt="" loading="lazy" width="400" height="225"><span>Dialog</span></a></li>
+<li><a href="#drawer"><img src="images/components/drawer.png" alt="" loading="lazy" width="400" height="225"><span>Drawer</span></a></li>
+<li><a href="#dropdown-menu"><img src="images/components/dropdown-menu.png" alt="" loading="lazy" width="400" height="225"><span>Dropdown Menu</span></a></li>
+<li><a href="#empty"><img src="images/components/empty.png" alt="" loading="lazy" width="400" height="225"><span>Empty</span></a></li>
+<li><a href="#field"><img src="images/components/field.png" alt="" loading="lazy" width="400" height="225"><span>Field</span></a></li>
+<li><a href="#hover-card"><img src="images/components/hover-card.png" alt="" loading="lazy" width="400" height="225"><span>Hover Card</span></a></li>
+<li><a href="#input"><img src="images/components/input.png" alt="" loading="lazy" width="400" height="225"><span>Input</span></a></li>
+<li><a href="#input-group"><img src="images/components/input-group.png" alt="" loading="lazy" width="400" height="225"><span>Input Group</span></a></li>
+<li><a href="#input-otp"><img src="images/components/input-otp.png" alt="" loading="lazy" width="400" height="225"><span>Input OTP</span></a></li>
+<li><a href="#item"><img src="images/components/item.png" alt="" loading="lazy" width="400" height="225"><span>Item</span></a></li>
+<li><a href="#kbd"><img src="images/components/kbd.png" alt="" loading="lazy" width="400" height="225"><span>Kbd</span></a></li>
+<li><a href="#label"><img src="images/components/label.png" alt="" loading="lazy" width="400" height="225"><span>Label</span></a></li>
+<li><a href="#material"><img src="images/components/material.png" alt="" loading="lazy" width="400" height="225"><span>Material</span></a></li>
+<li><a href="#menubar"><img src="images/components/menubar.png" alt="" loading="lazy" width="400" height="225"><span>Menubar</span></a></li>
+<li><a href="#navigation-menu"><img src="images/components/navigation-menu.png" alt="" loading="lazy" width="400" height="225"><span>Navigation Menu</span></a></li>
+<li><a href="#pagination"><img src="images/components/pagination.png" alt="" loading="lazy" width="400" height="225"><span>Pagination</span></a></li>
+<li><a href="#popover"><img src="images/components/popover.png" alt="" loading="lazy" width="400" height="225"><span>Popover</span></a></li>
+<li><a href="#progress"><img src="images/components/progress.png" alt="" loading="lazy" width="400" height="225"><span>Progress</span></a></li>
+<li><a href="#radio-group"><img src="images/components/radio-group.png" alt="" loading="lazy" width="400" height="225"><span>Radio Group</span></a></li>
+<li><a href="#resizable"><img src="images/components/resizable.png" alt="" loading="lazy" width="400" height="225"><span>Resizable</span></a></li>
+<li><a href="#scroll-area"><img src="images/components/scroll-area.png" alt="" loading="lazy" width="400" height="225"><span>Scroll Area</span></a></li>
+<li><a href="#select"><img src="images/components/select.png" alt="" loading="lazy" width="400" height="225"><span>Select</span></a></li>
+<li><a href="#separator"><img src="images/components/separator.png" alt="" loading="lazy" width="400" height="225"><span>Separator</span></a></li>
+<li><a href="#sheet"><img src="images/components/sheet.png" alt="" loading="lazy" width="400" height="225"><span>Sheet</span></a></li>
+<li><a href="#sidebar"><img src="images/components/sidebar.png" alt="" loading="lazy" width="400" height="225"><span>Sidebar</span></a></li>
+<li><a href="#skeleton"><img src="images/components/skeleton.png" alt="" loading="lazy" width="400" height="225"><span>Skeleton</span></a></li>
+<li><a href="#slider"><img src="images/components/slider.png" alt="" loading="lazy" width="400" height="225"><span>Slider</span></a></li>
+<li><a href="#sonner"><img src="images/components/sonner.png" alt="" loading="lazy" width="400" height="225"><span>Sonner</span></a></li>
+<li><a href="#spinner"><img src="images/components/spinner.png" alt="" loading="lazy" width="400" height="225"><span>Spinner</span></a></li>
+<li><a href="#switch"><img src="images/components/switch.png" alt="" loading="lazy" width="400" height="225"><span>Switch</span></a></li>
+<li><a href="#table"><img src="images/components/table.png" alt="" loading="lazy" width="400" height="225"><span>Table</span></a></li>
+<li><a href="#tabs"><img src="images/components/tabs.png" alt="" loading="lazy" width="400" height="225"><span>Tabs</span></a></li>
+<li><a href="#textarea"><img src="images/components/textarea.png" alt="" loading="lazy" width="400" height="225"><span>Textarea</span></a></li>
+<li><a href="#toggle"><img src="images/components/toggle.png" alt="" loading="lazy" width="400" height="225"><span>Toggle</span></a></li>
+<li><a href="#toggle-group"><img src="images/components/toggle-group.png" alt="" loading="lazy" width="400" height="225"><span>Toggle Group</span></a></li>
+<li><a href="#tooltip"><img src="images/components/tooltip.png" alt="" loading="lazy" width="400" height="225"><span>Tooltip</span></a></li>
+</ul>
+<section class="component" id="accordion">
+<h2><a href="#accordion">Accordion</a></h2>
+<p>A vertically stacked set of interactive headings that each reveal a section of content.</p>
+<figure><a href="images/components/accordion.png"><img src="images/components/accordion.png" alt="Accordion rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/accordion">ui.shadcn.com/docs/components/accordion</a></p>
+</section>
+<section class="component" id="alert">
+<h2><a href="#alert">Alert</a></h2>
+<p>Displays a callout for user attention.</p>
+<figure><a href="images/components/alert.png"><img src="images/components/alert.png" alt="Alert rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#display"><code>&lt;shadcn_vi/display.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/alert">ui.shadcn.com/docs/components/alert</a></p>
+</section>
+<section class="component" id="alert-dialog">
+<h2><a href="#alert-dialog">Alert Dialog</a></h2>
+<p>A modal dialog that interrupts the user with important content and expects a response.</p>
+<figure><a href="images/components/alert-dialog.png"><img src="images/components/alert-dialog.png" alt="Alert Dialog rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#overlays"><code>&lt;shadcn_vi/overlays.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/alert-dialog">ui.shadcn.com/docs/components/alert-dialog</a></p>
+</section>
+<section class="component" id="aspect-ratio">
+<h2><a href="#aspect-ratio">Aspect Ratio</a></h2>
+<p>Displays content within a desired ratio.</p>
+<figure><a href="images/components/aspect-ratio.png"><img src="images/components/aspect-ratio.png" alt="Aspect Ratio rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#display"><code>&lt;shadcn_vi/display.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/aspect-ratio">ui.shadcn.com/docs/components/aspect-ratio</a></p>
+</section>
+<section class="component" id="avatar">
+<h2><a href="#avatar">Avatar</a></h2>
+<p>An image element with a fallback for representing the user.</p>
+<figure><a href="images/components/avatar.png"><img src="images/components/avatar.png" alt="Avatar rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#display"><code>&lt;shadcn_vi/display.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/avatar">ui.shadcn.com/docs/components/avatar</a></p>
+</section>
+<section class="component" id="badge">
+<h2><a href="#badge">Badge</a></h2>
+<p>Displays a badge or a component that looks like a badge.</p>
+<figure><a href="images/components/badge.png"><img src="images/components/badge.png" alt="Badge rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#components"><code>&lt;shadcn_vi/components.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/badge">ui.shadcn.com/docs/components/badge</a></p>
+</section>
+<section class="component" id="breadcrumb">
+<h2><a href="#breadcrumb">Breadcrumb</a></h2>
+<p>Displays the path to the current resource using a hierarchy of links.</p>
+<figure><a href="images/components/breadcrumb.png"><img src="images/components/breadcrumb.png" alt="Breadcrumb rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/breadcrumb">ui.shadcn.com/docs/components/breadcrumb</a></p>
+</section>
+<section class="component" id="button">
+<h2><a href="#button">Button</a></h2>
+<p>Displays a button or a component that looks like a button.</p>
+<figure><a href="images/components/button.png"><img src="images/components/button.png" alt="Button rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/button">ui.shadcn.com/docs/components/button</a></p>
+</section>
+<section class="component" id="button-group">
+<h2><a href="#button-group">Button Group</a></h2>
+<p>A container that groups related buttons together with consistent styling.</p>
+<figure><a href="images/components/button-group.png"><img src="images/components/button-group.png" alt="Button Group rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/button-group">ui.shadcn.com/docs/components/button-group</a></p>
+</section>
+<section class="component" id="calendar">
+<h2><a href="#calendar">Calendar</a></h2>
+<p>A date field component that allows users to enter and edit dates.</p>
+<figure><a href="images/components/calendar.png"><img src="images/components/calendar.png" alt="Calendar rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#data"><code>&lt;shadcn_vi/data.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/calendar">ui.shadcn.com/docs/components/calendar</a></p>
+</section>
+<section class="component" id="card">
+<h2><a href="#card">Card</a></h2>
+<p>Displays a card with header, content, and footer.</p>
+<figure><a href="images/components/card.png"><img src="images/components/card.png" alt="Card rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#display"><code>&lt;shadcn_vi/display.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/card">ui.shadcn.com/docs/components/card</a></p>
+</section>
+<section class="component" id="carousel">
+<h2><a href="#carousel">Carousel</a></h2>
+<p>A carousel with motion and swipe built using Embla.</p>
+<figure><a href="images/components/carousel.png"><img src="images/components/carousel.png" alt="Carousel rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/carousel">ui.shadcn.com/docs/components/carousel</a></p>
+</section>
+<section class="component" id="chart">
+<h2><a href="#chart">Chart</a></h2>
+<p>Bar, line and area charts with a tooltip, from your theme&#x27;s chart colours.</p>
+<figure><a href="images/components/chart.png"><img src="images/components/chart.png" alt="Chart rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#data"><code>&lt;shadcn_vi/data.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/chart">ui.shadcn.com/docs/components/chart</a></p>
+</section>
+<section class="component" id="checkbox">
+<h2><a href="#checkbox">Checkbox</a></h2>
+<p>A control that allows the user to toggle between checked and not checked.</p>
+<figure><a href="images/components/checkbox.png"><img src="images/components/checkbox.png" alt="Checkbox rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/checkbox">ui.shadcn.com/docs/components/checkbox</a></p>
+</section>
+<section class="component" id="collapsible">
+<h2><a href="#collapsible">Collapsible</a></h2>
+<p>An interactive component which expands/collapses a panel.</p>
+<figure><a href="images/components/collapsible.png"><img src="images/components/collapsible.png" alt="Collapsible rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/collapsible">ui.shadcn.com/docs/components/collapsible</a></p>
+</section>
+<section class="component" id="combobox">
+<h2><a href="#combobox">Combobox</a></h2>
+<p>Autocomplete input and command palette with a list of suggestions.</p>
+<figure><a href="images/components/combobox.png"><img src="images/components/combobox.png" alt="Combobox rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#overlays"><code>&lt;shadcn_vi/overlays.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/combobox">ui.shadcn.com/docs/components/combobox</a></p>
+</section>
+<section class="component" id="command">
+<h2><a href="#command">Command</a></h2>
+<p>Fast, composable, unstyled command menu.</p>
+<figure><a href="images/components/command.png"><img src="images/components/command.png" alt="Command rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#overlays"><code>&lt;shadcn_vi/overlays.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/command">ui.shadcn.com/docs/components/command</a></p>
+</section>
+<section class="component" id="context-menu">
+<h2><a href="#context-menu">Context Menu</a></h2>
+<p>Displays a menu at the pointer or the focused area, opened with the menu key.</p>
+<figure><a href="images/components/context-menu.png"><img src="images/components/context-menu.png" alt="Context Menu rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#overlays"><code>&lt;shadcn_vi/overlays.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/context-menu">ui.shadcn.com/docs/components/context-menu</a></p>
+</section>
+<section class="component" id="data-table">
+<h2><a href="#data-table">Data Table</a></h2>
+<p>Powerful table and datagrids: sorting, filtering, row selection and pagination.</p>
+<figure><a href="images/components/data-table.png"><img src="images/components/data-table.png" alt="Data Table rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#data"><code>&lt;shadcn_vi/data.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/data-table">ui.shadcn.com/docs/components/data-table</a></p>
+</section>
+<section class="component" id="date-picker">
+<h2><a href="#date-picker">Date Picker</a></h2>
+<p>A date picker component with range and presets.</p>
+<figure><a href="images/components/date-picker.png"><img src="images/components/date-picker.png" alt="Date Picker rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#data"><code>&lt;shadcn_vi/data.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/date-picker">ui.shadcn.com/docs/components/date-picker</a></p>
+</section>
+<section class="component" id="dialog">
+<h2><a href="#dialog">Dialog</a></h2>
+<p>A window overlaid on either the primary window or another dialog window.</p>
+<figure><a href="images/components/dialog.png"><img src="images/components/dialog.png" alt="Dialog rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#overlays"><code>&lt;shadcn_vi/overlays.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/dialog">ui.shadcn.com/docs/components/dialog</a></p>
+</section>
+<section class="component" id="drawer">
+<h2><a href="#drawer">Drawer</a></h2>
+<p>A drawer component, rising from the bottom of the screen.</p>
+<figure><a href="images/components/drawer.png"><img src="images/components/drawer.png" alt="Drawer rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#overlays"><code>&lt;shadcn_vi/overlays.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/drawer">ui.shadcn.com/docs/components/drawer</a></p>
+</section>
+<section class="component" id="dropdown-menu">
+<h2><a href="#dropdown-menu">Dropdown Menu</a></h2>
+<p>Displays a menu to the user, triggered by a button.</p>
+<figure><a href="images/components/dropdown-menu.png"><img src="images/components/dropdown-menu.png" alt="Dropdown Menu rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#overlays"><code>&lt;shadcn_vi/overlays.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/dropdown-menu">ui.shadcn.com/docs/components/dropdown-menu</a></p>
+</section>
+<section class="component" id="empty">
+<h2><a href="#empty">Empty</a></h2>
+<p>Use the Empty component to display an empty state.</p>
+<figure><a href="images/components/empty.png"><img src="images/components/empty.png" alt="Empty rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#display"><code>&lt;shadcn_vi/display.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/empty">ui.shadcn.com/docs/components/empty</a></p>
+</section>
+<section class="component" id="field">
+<h2><a href="#field">Field</a></h2>
+<p>Combine labels, controls, and help text to compose accessible form fields.</p>
+<figure><a href="images/components/field.png"><img src="images/components/field.png" alt="Field rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#display"><code>&lt;shadcn_vi/display.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/field">ui.shadcn.com/docs/components/field</a></p>
+</section>
+<section class="component" id="hover-card">
+<h2><a href="#hover-card">Hover Card</a></h2>
+<p>For sighted users to preview content available behind a link.</p>
+<figure><a href="images/components/hover-card.png"><img src="images/components/hover-card.png" alt="Hover Card rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#overlays"><code>&lt;shadcn_vi/overlays.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/hover-card">ui.shadcn.com/docs/components/hover-card</a></p>
+</section>
+<section class="component" id="input">
+<h2><a href="#input">Input</a></h2>
+<p>Displays a form input field or a component that looks like an input field (TextInput).</p>
+<figure><a href="images/components/input.png"><img src="images/components/input.png" alt="Input rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/input">ui.shadcn.com/docs/components/input</a></p>
+</section>
+<section class="component" id="input-group">
+<h2><a href="#input-group">Input Group</a></h2>
+<p>Display additional information or actions to an input or textarea.</p>
+<figure><a href="images/components/input-group.png"><img src="images/components/input-group.png" alt="Input Group rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/input-group">ui.shadcn.com/docs/components/input-group</a></p>
+</section>
+<section class="component" id="input-otp">
+<h2><a href="#input-otp">Input OTP</a></h2>
+<p>Accessible one-time password component with copy paste functionality.</p>
+<figure><a href="images/components/input-otp.png"><img src="images/components/input-otp.png" alt="Input OTP rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/input-otp">ui.shadcn.com/docs/components/input-otp</a></p>
+</section>
+<section class="component" id="item">
+<h2><a href="#item">Item</a></h2>
+<p>A versatile component that you can use to display any content.</p>
+<figure><a href="images/components/item.png"><img src="images/components/item.png" alt="Item rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/item">ui.shadcn.com/docs/components/item</a></p>
+</section>
+<section class="component" id="kbd">
+<h2><a href="#kbd">Kbd</a></h2>
+<p>Used to display textual user input from keyboard.</p>
+<figure><a href="images/components/kbd.png"><img src="images/components/kbd.png" alt="Kbd rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#components"><code>&lt;shadcn_vi/components.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/kbd">ui.shadcn.com/docs/components/kbd</a></p>
+</section>
+<section class="component" id="label">
+<h2><a href="#label">Label</a></h2>
+<p>Renders an accessible label associated with controls.</p>
+<figure><a href="images/components/label.png"><img src="images/components/label.png" alt="Label rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#display"><code>&lt;shadcn_vi/display.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/label">ui.shadcn.com/docs/components/label</a></p>
+</section>
+<section class="component" id="material">
+<h2><a href="#material">Material</a></h2>
+<p>An Apple-style frosted panel over the game scene (the cover&#x27;s colour can tint it).</p>
+<figure><a href="images/components/material.png"><img src="images/components/material.png" alt="Material rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#components"><code>&lt;shadcn_vi/components.hpp&gt;</code></a></p>
+
+</section>
+<section class="component" id="menubar">
+<h2><a href="#menubar">Menubar</a></h2>
+<p>A visually persistent menu common in desktop applications.</p>
+<figure><a href="images/components/menubar.png"><img src="images/components/menubar.png" alt="Menubar rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#overlays"><code>&lt;shadcn_vi/overlays.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/menubar">ui.shadcn.com/docs/components/menubar</a></p>
+</section>
+<section class="component" id="navigation-menu">
+<h2><a href="#navigation-menu">Navigation Menu</a></h2>
+<p>A collection of links for navigating websites.</p>
+<figure><a href="images/components/navigation-menu.png"><img src="images/components/navigation-menu.png" alt="Navigation Menu rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#overlays"><code>&lt;shadcn_vi/overlays.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/navigation-menu">ui.shadcn.com/docs/components/navigation-menu</a></p>
+</section>
+<section class="component" id="pagination">
+<h2><a href="#pagination">Pagination</a></h2>
+<p>Pagination with page navigation, next and previous links.</p>
+<figure><a href="images/components/pagination.png"><img src="images/components/pagination.png" alt="Pagination rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/pagination">ui.shadcn.com/docs/components/pagination</a></p>
+</section>
+<section class="component" id="popover">
+<h2><a href="#popover">Popover</a></h2>
+<p>Displays rich content in a portal, triggered by a button.</p>
+<figure><a href="images/components/popover.png"><img src="images/components/popover.png" alt="Popover rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#overlays"><code>&lt;shadcn_vi/overlays.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/popover">ui.shadcn.com/docs/components/popover</a></p>
+</section>
+<section class="component" id="progress">
+<h2><a href="#progress">Progress</a></h2>
+<p>Displays an indicator showing the completion progress of a task.</p>
+<figure><a href="images/components/progress.png"><img src="images/components/progress.png" alt="Progress rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#components"><code>&lt;shadcn_vi/components.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/progress">ui.shadcn.com/docs/components/progress</a></p>
+</section>
+<section class="component" id="radio-group">
+<h2><a href="#radio-group">Radio Group</a></h2>
+<p>A set of checkable buttons where no more than one can be checked at a time.</p>
+<figure><a href="images/components/radio-group.png"><img src="images/components/radio-group.png" alt="Radio Group rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/radio-group">ui.shadcn.com/docs/components/radio-group</a></p>
+</section>
+<section class="component" id="resizable">
+<h2><a href="#resizable">Resizable</a></h2>
+<p>Resizable panel groups (a focusable handle moves with the arrows when there is no mouse).</p>
+<figure><a href="images/components/resizable.png"><img src="images/components/resizable.png" alt="Resizable rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/resizable">ui.shadcn.com/docs/components/resizable</a></p>
+</section>
+<section class="component" id="scroll-area">
+<h2><a href="#scroll-area">Scroll Area</a></h2>
+<p>A scrolling list; rows are culled (the engine has no clipping).</p>
+<figure><a href="images/components/scroll-area.png"><img src="images/components/scroll-area.png" alt="Scroll Area rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/scroll-area">ui.shadcn.com/docs/components/scroll-area</a></p>
+</section>
+<section class="component" id="select">
+<h2><a href="#select">Select</a></h2>
+<p>Displays a list of options for the user to pick from, triggered by a button.</p>
+<figure><a href="images/components/select.png"><img src="images/components/select.png" alt="Select rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#overlays"><code>&lt;shadcn_vi/overlays.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/select">ui.shadcn.com/docs/components/select</a></p>
+</section>
+<section class="component" id="separator">
+<h2><a href="#separator">Separator</a></h2>
+<p>Visually or semantically separates content.</p>
+<figure><a href="images/components/separator.png"><img src="images/components/separator.png" alt="Separator rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#components"><code>&lt;shadcn_vi/components.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/separator">ui.shadcn.com/docs/components/separator</a></p>
+</section>
+<section class="component" id="sheet">
+<h2><a href="#sheet">Sheet</a></h2>
+<p>Extends the Dialog component to display content that complements the main content.</p>
+<figure><a href="images/components/sheet.png"><img src="images/components/sheet.png" alt="Sheet rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#overlays"><code>&lt;shadcn_vi/overlays.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/sheet">ui.shadcn.com/docs/components/sheet</a></p>
+</section>
+<section class="component" id="sidebar">
+<h2><a href="#sidebar">Sidebar</a></h2>
+<p>A composable, themeable and customizable sidebar component.</p>
+<figure><a href="images/components/sidebar.png"><img src="images/components/sidebar.png" alt="Sidebar rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/sidebar">ui.shadcn.com/docs/components/sidebar</a></p>
+</section>
+<section class="component" id="skeleton">
+<h2><a href="#skeleton">Skeleton</a></h2>
+<p>Use to show a placeholder while content is loading.</p>
+<figure><a href="images/components/skeleton.png"><img src="images/components/skeleton.png" alt="Skeleton rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#display"><code>&lt;shadcn_vi/display.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/skeleton">ui.shadcn.com/docs/components/skeleton</a></p>
+</section>
+<section class="component" id="slider">
+<h2><a href="#slider">Slider</a></h2>
+<p>An input where the user selects a value from within a given range.</p>
+<figure><a href="images/components/slider.png"><img src="images/components/slider.png" alt="Slider rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/slider">ui.shadcn.com/docs/components/slider</a></p>
+</section>
+<section class="component" id="sonner">
+<h2><a href="#sonner">Sonner</a></h2>
+<p>An opinionated toast stack: success, error, info, loading and action toasts.</p>
+<figure><a href="images/components/sonner.png"><img src="images/components/sonner.png" alt="Sonner rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#sonner"><code>&lt;shadcn_vi/sonner.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/sonner">ui.shadcn.com/docs/components/sonner</a></p>
+</section>
+<section class="component" id="spinner">
+<h2><a href="#spinner">Spinner</a></h2>
+<p>An indicator that can be used to show a loading state.</p>
+<figure><a href="images/components/spinner.png"><img src="images/components/spinner.png" alt="Spinner rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#display"><code>&lt;shadcn_vi/display.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/spinner">ui.shadcn.com/docs/components/spinner</a></p>
+</section>
+<section class="component" id="switch">
+<h2><a href="#switch">Switch</a></h2>
+<p>A control that allows the user to toggle between checked and not checked.</p>
+<figure><a href="images/components/switch.png"><img src="images/components/switch.png" alt="Switch rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/switch">ui.shadcn.com/docs/components/switch</a></p>
+</section>
+<section class="component" id="table">
+<h2><a href="#table">Table</a></h2>
+<p>A responsive table component.</p>
+<figure><a href="images/components/table.png"><img src="images/components/table.png" alt="Table rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#display"><code>&lt;shadcn_vi/display.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/table">ui.shadcn.com/docs/components/table</a></p>
+</section>
+<section class="component" id="tabs">
+<h2><a href="#tabs">Tabs</a></h2>
+<p>A set of layered sections of content, displayed one at a time.</p>
+<figure><a href="images/components/tabs.png"><img src="images/components/tabs.png" alt="Tabs rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/tabs">ui.shadcn.com/docs/components/tabs</a></p>
+</section>
+<section class="component" id="textarea">
+<h2><a href="#textarea">Textarea</a></h2>
+<p>Displays a form textarea or a component that looks like a textarea.</p>
+<figure><a href="images/components/textarea.png"><img src="images/components/textarea.png" alt="Textarea rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/textarea">ui.shadcn.com/docs/components/textarea</a></p>
+</section>
+<section class="component" id="toggle">
+<h2><a href="#toggle">Toggle</a></h2>
+<p>A two-state button that can be either on or off.</p>
+<figure><a href="images/components/toggle.png"><img src="images/components/toggle.png" alt="Toggle rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/toggle">ui.shadcn.com/docs/components/toggle</a></p>
+</section>
+<section class="component" id="toggle-group">
+<h2><a href="#toggle-group">Toggle Group</a></h2>
+<p>A set of two-state buttons that can be toggled on or off.</p>
+<figure><a href="images/components/toggle-group.png"><img src="images/components/toggle-group.png" alt="Toggle Group rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#controls"><code>&lt;shadcn_vi/controls.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/toggle-group">ui.shadcn.com/docs/components/toggle-group</a></p>
+</section>
+<section class="component" id="tooltip">
+<h2><a href="#tooltip">Tooltip</a></h2>
+<p>A popup that displays information related to an element when it is focused or hovered.</p>
+<figure><a href="images/components/tooltip.png"><img src="images/components/tooltip.png" alt="Tooltip rendered by shadcn-vi" loading="lazy"></a></figure>
+<p class="meta">Header: <a href="api.html#overlays"><code>&lt;shadcn_vi/overlays.hpp&gt;</code></a></p>
+<p class="meta">shadcn/ui reference: <a href="https://ui.shadcn.com/docs/components/tooltip">ui.shadcn.com/docs/components/tooltip</a></p>
+</section>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>shadcn-vi is MIT licensed. The design follows <a href="https://ui.shadcn.com">shadcn/ui</a> (MIT) and the icon
+shapes follow <a href="https://lucide.dev">Lucide</a> (ISC).</p>
+<p>Not affiliated with or endorsed by shadcn, Vercel, Lucide, Rockstar Games or Take-Two Interactive.</p>
+<p><a href="https://github.com/dazacode/shadcn-vi">Source on GitHub</a> &middot; <a href="https://github.com/dazacode/shadcn-vi/blob/main/CHANGELOG.md">Changelog</a>
+&middot; <a href="https://github.com/dazacode/shadcn-vi/issues">Issues</a></p>
+</div>
+</footer>
+</body>
+</html>

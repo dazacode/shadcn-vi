@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The ScriptHook VI SDK: the preview needs shvi/ui.hpp for text widths. Pinned by version and hash.
+  SHVI_SDK_VERSION: 0.4.0
+  SHVI_SDK_SHA256: dcac21d8764e034348f40a1560c0929c0685cb3c54ab523ecc094808aa6bea0f
+
+jobs:
+  build:
+    name: MSVC ${{ matrix.config }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [Debug, Release]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache the ScriptHook VI SDK
+        id: sdk-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/shvi-sdk-${{ env.SHVI_SDK_VERSION }}
+          key: shvi-sdk-${{ env.SHVI_SDK_VERSION }}-${{ env.SHVI_SDK_SHA256 }}
+
+      - name: Download the ScriptHook VI SDK
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "shvi-sdk.zip"
+          $url = "https://github.com/modpapi/scripthook-vi/releases/download/v$env:SHVI_SDK_VERSION/shvi-sdk-$env:SHVI_SDK_VERSION.zip"
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:SHVI_SDK_SHA256) { throw "SDK hash mismatch: $hash" }
+          Expand-Archive $zip -DestinationPath $env:RUNNER_TEMP -Force
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure
+        shell: pwsh
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=${{ matrix.config }}
+          "-DSHVI_SDK=$env:RUNNER_TEMP/shvi-sdk-$env:SHVI_SDK_VERSION"
+          "-DSHADCN_VI_PLAYER_UI="
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Render previews
+        run: cmake --build build --target preview
+
+      - name: Upload previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: previews-${{ matrix.config }}
+          path: |
+            docs/*.png
+            docs/components/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
+  docs:
+    name: Docs up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check generated docs
+        run: python -I scripts/gen_docs.py --check

@@ -82,6 +82,270 @@ float Area(const std::vector<Call>& calls) {
     return a;
 }
 
+
+void Themes() {
+    const sv::Theme dark = sv::Theme::Preset("zinc"), light = sv::Theme::Preset("zinc", false);
+    CHECK(dark.dark && !light.dark);
+    CHECK(dark.background == sv::Rgb(0x09090B) && light.background == sv::Rgb(0xFFFFFF));
+    CHECK(light.primary == sv::Rgb(0x18181B) && light.foreground == sv::Rgb(0x09090B));
+    CHECK(sv::Theme::Preset("blue").primary == sv::Rgb(0x3B82F6) && sv::Theme::Preset("blue").ring == sv::Rgb(0x3B82F6));
+    CHECK(sv::Theme::Preset("slate").background == sv::Rgb(0x020617));
+    CHECK(sv::Theme::Preset("unknown").background == dark.background);
+    for (auto name : sv::kThemePresets) CHECK(sv::Theme::Preset(name, false).background == sv::Rgb(0xFFFFFF));
+}
+
+// One frame with the given keys.
+sv::Input Keys(double t) {
+    sv::Input in;
+    in.timeMs = t;
+    return in;
+}
+
+void Ids() {
+    Recorder rec;
+    sv::Ui ui(rec);
+    sv::Ctx c(ui);
+    c.Begin(Keys(1));
+    const sv::Id a = c.GetID("Save");
+    CHECK(a == sv::HashId("Save"));                       // stable: a pure hash of the label at the root
+    CHECK(c.GetID("Save") == a && c.GetID("Load") != a);
+    c.PushID("toolbar");
+    const sv::Id b = c.GetID("Save");
+    CHECK(b != a);                                         // the ID stack makes equal labels distinct
+    c.PushID(3);
+    const sv::Id b3 = c.GetID("Save");
+    c.PopID();
+    c.PushID(4);
+    CHECK(c.GetID("Save") != b3);
+    c.PopID();
+    c.PopID();
+    CHECK(c.GetID("Save") == a);
+    CHECK(c.GetID("Play###media") == c.GetID("Pause###media"));   // ### hashes only what follows
+    CHECK(sv::VisibleLabel("Save##2") == "Save" && sv::VisibleLabel("Save") == "Save");
+    c.End();
+    c.Begin(Keys(2));
+    CHECK(c.GetID("Save") == a);                          // the same next frame
+    c.End();
+}
+
+void Focus(sv::Ui& ui) {
+    sv::Ctx c(ui);
+    const sv::Rect r1{0, 0, 100, 36}, r2{120, 0, 100, 36}, r3{0, 60, 100, 36};
+    bool hit[3] = {};
+    auto frame = [&](sv::Input in) {
+        c.Begin(in);
+        hit[0] = c.Item("one", r1).activated;
+        hit[1] = c.Item("two", r2).activated;
+        hit[2] = c.Item("three", r3, sv::kFocusable | sv::kDisabled).activated;
+        c.End();
+    };
+    double t = 0;
+    frame(Keys(t += 16));                    // the first frame registers the items
+    CHECK(c.Focus() == 0);
+    sv::Input in = Keys(t += 16);
+    in.tab = true;
+    frame(in);
+    CHECK(c.Focus() == c.GetID("one"));       // Tab: the first item in submission order
+    in = Keys(t += 16), in.tab = true;
+    frame(in);
+    CHECK(c.Focus() == c.GetID("two"));
+    in = Keys(t += 16), in.tab = true;
+    frame(in);
+    CHECK(c.Focus() == c.GetID("one"));       // wraps, skipping the disabled item
+    in = Keys(t += 16), in.shiftTab = true;
+    frame(in);
+    CHECK(c.Focus() == c.GetID("two"));
+    in = Keys(t += 16), in.left = true;
+    frame(in);
+    CHECK(c.Focus() == c.GetID("one"));       // spatial: Left goes to the item on the left
+    in = Keys(t += 16), in.right = true;
+    frame(in);
+    CHECK(c.Focus() == c.GetID("two"));
+    in = Keys(t += 16), in.accept = true;
+    frame(in);
+    CHECK(hit[1] && !hit[0]);                 // Enter activates the focused item only
+    in = Keys(t += 16), in.space = true;
+    frame(in);
+    CHECK(hit[1]);                            // Space too (outside text fields)
+
+    // A capturing popup takes focus and gives it back when it closes.
+    bool open = true;
+    auto popupFrame = [&](sv::Input i) {
+        c.Begin(i);
+        c.Item("one", r1);
+        c.Item("two", r2);
+        if (open) {
+            c.BeginOverlay(77, 100, true, {300, 0, 200, 100});
+            c.Item("menu-a", {300, 0, 200, 30});
+            c.Item("menu-b", {300, 30, 200, 30});
+            c.EndOverlay();
+            if (c.Dismissed(77)) open = false;
+        }
+        c.End();
+    };
+    popupFrame(Keys(t += 16));
+    popupFrame(Keys(t += 16));
+    CHECK(c.Focus() == c.GetID("menu-a"));
+    in = Keys(t += 16), in.down = true;
+    popupFrame(in);
+    CHECK(c.Focus() == c.GetID("menu-b"));
+    in = Keys(t += 16), in.left = true;
+    popupFrame(in);
+    CHECK(c.Focus() == c.GetID("menu-b"));    // nothing in the popup to the left; never leaves it
+    in = Keys(t += 16), in.tab = true;
+    popupFrame(in);
+    CHECK(c.Focus() == c.GetID("menu-a"));    // Tab cycles inside the popup
+    in = Keys(t += 16), in.back = true;
+    popupFrame(in);
+    CHECK(!open);
+    popupFrame(Keys(t += 16));                // the popup was still drawn in the frame Esc closed it
+    popupFrame(Keys(t += 16));
+    CHECK(c.Focus() == c.GetID("two"));       // back to what had focus before
+
+    // A text field keeps Space and Backspace; elsewhere Backspace (pad Circle on PS5) is Back.
+    sv::TextState st;
+    auto fieldFrame = [&](sv::Input i) {
+        c.Begin(i);
+        sv::TextInput(c, "name", {0, 0, 200, 36}, st);
+        c.End();
+    };
+    fieldFrame(Keys(t += 16));
+    in = Keys(t += 16), in.tab = true;
+    fieldFrame(in);
+    in = Keys(t += 16), in.text = "ab c", in.space = true;
+    fieldFrame(in);
+    CHECK(st.text == "ab c");
+    in = Keys(t += 16), in.backspace = true;
+    fieldFrame(in);
+    CHECK(st.text == "ab ");
+}
+
+void Layers(sv::Ui& ui, Recorder& rec) {
+    sv::Ctx c(ui);
+    rec.calls.clear();
+    c.Begin(Keys(16));
+    c.BeginOverlay(5, 100, false);
+    ui.FillRect({0, 0, 10, 10}, 0xFF0000FFu);
+    c.EndOverlay();
+    ui.FillRect({0, 0, 10, 10}, 0x00FF00FFu);
+    CHECK(rec.calls.size() == 1);             // the overlay is deferred
+    c.End();
+    CHECK(rec.calls.size() == 2 && rec.calls[0].c == 0x00FF00FFu && rec.calls[1].c == 0xFF0000FFu);
+}
+
+void TextEditing() {
+    sv::TextState st;
+    sv::Input in;
+    in.text = "hello world";
+    CHECK(sv::ApplyEdit(st, in) && st.text == "hello world" && st.caret == 11);
+    in = {}, in.ctrl = true, in.left = true;
+    sv::ApplyEdit(st, in);
+    CHECK(st.caret == 6);                     // Ctrl+Left: to the word's start
+    in = {}, in.shift = true, in.end = true;
+    sv::ApplyEdit(st, in);
+    CHECK(st.SelStart() == 6 && st.SelEnd() == 11);
+    in = {}, in.text = "there";
+    sv::ApplyEdit(st, in);
+    CHECK(st.text == "hello there" && st.caret == 11 && !st.HasSelection());   // typing replaces the selection
+    st.Set("caf\xC3\xA9");                    // "cafe" with e acute (2 bytes)
+    in = {}, in.backspace = true;
+    sv::ApplyEdit(st, in);
+    CHECK(st.text == "caf" && st.caret == 3); // one code point, never half of one
+    in = {}, in.left = true;
+    sv::ApplyEdit(st, in);
+    in = {}, in.del = true;
+    sv::ApplyEdit(st, in);
+    CHECK(st.text == "ca" && st.caret == 2);
+    in = {}, in.selectAll = true;
+    sv::ApplyEdit(st, in);
+    in = {}, in.backspace = true;
+    sv::ApplyEdit(st, in);
+    CHECK(st.text.empty() && st.caret == 0);
+    sv::EditOptions digits;
+    digits.digitsOnly = true;
+    digits.maxChars = 4;
+    in = {}, in.text = "1a2b3c4d5";
+    sv::ApplyEdit(st, in, digits);
+    CHECK(st.text == "1234");                 // Input OTP: digits, at most four
+    sv::EditOptions multi;
+    multi.multiline = true;
+    st.Set("one");
+    in = {}, in.accept = true;
+    sv::ApplyEdit(st, in, multi);
+    in = {}, in.text = "two";
+    sv::ApplyEdit(st, in, multi);
+    CHECK(st.text == "one\ntwo");
+    in = {}, in.home = true;
+    sv::ApplyEdit(st, in, multi);
+    CHECK(st.caret == 4);                     // Home: the line's start
+}
+
+void TableSorting() {
+    const std::vector<std::vector<std::string>> rows = {
+        {"success", "ken99@example.com", "$316.00"},
+        {"success", "Abe45@example.com", "$242.00"},
+        {"processing", "Monserrat44@example.com", "$837.00"},
+        {"failed", "carmella@example.com", "$1,721.00"},
+    };
+    const sv::DataColumn cols[] = {{"Status"}, {"Email", 0, sv::Align::Left, true}, {"Amount", 0, sv::Align::Right, true, true}};
+    auto order = sv::DataTableRows(rows, cols, "", 1, -1, false);
+    CHECK((order == std::vector<int>{0, 1, 2, 3}));
+    order = sv::DataTableRows(rows, cols, "", 1, 1, false);
+    CHECK((order == std::vector<int>{1, 3, 0, 2}));          // case-insensitive text order
+    order = sv::DataTableRows(rows, cols, "", 1, 2, true);
+    CHECK((order == std::vector<int>{3, 2, 0, 1}));          // by amount, "$1,721.00" as 1721
+    order = sv::DataTableRows(rows, cols, "EXAMPLE.COM", 1, 2, false);
+    CHECK(order.size() == 4 && order.front() == 1);
+    order = sv::DataTableRows(rows, cols, "mon", 1, -1, false);
+    CHECK((order == std::vector<int>{2}));                    // filter: contains, any case
+    order = sv::DataTableRows(rows, cols, "succ", 0, 0, false);
+    CHECK((order == std::vector<int>{0, 1}));                 // stable among equal keys
+    CHECK(sv::CellNumber("$1,250.50") == 1250.5 && sv::CellNumber("-3 %") == -3 && sv::CellNumber("n/a") == 0);
+}
+
+void CalendarMaths() {
+    CHECK(sv::DaysFromCivil({1970, 1, 1}) == 0);
+    CHECK(sv::DaysFromCivil({2000, 3, 1}) == 11017);
+    CHECK((sv::CivilFromDays(11017) == sv::Date{2000, 3, 1}));
+    CHECK(sv::Weekday({1970, 1, 1}) == 4);                   // Thursday
+    CHECK(sv::Weekday({2025, 6, 1}) == 0);                   // Sunday
+    CHECK(sv::Weekday({1969, 12, 31}) == 3);                 // before the epoch too
+    CHECK(sv::DaysInMonth(2024, 2) == 29 && sv::DaysInMonth(2025, 2) == 28 && sv::DaysInMonth(2000, 2) == 29 &&
+          sv::DaysInMonth(1900, 2) == 28);
+    CHECK((sv::AddDays({2024, 2, 28}, 1) == sv::Date{2024, 2, 29}));
+    CHECK((sv::AddDays({2024, 12, 31}, 1) == sv::Date{2025, 1, 1}));
+    CHECK((sv::AddDays({2025, 1, 1}, -1) == sv::Date{2024, 12, 31}));
+    CHECK((sv::AddMonths({2024, 1, 31}, 1) == sv::Date{2024, 2, 29}));   // clamped to the month
+    CHECK((sv::AddMonths({2025, 12, 15}, 1) == sv::Date{2026, 1, 15}));
+    CHECK((sv::AddMonths({2025, 1, 15}, -1) == sv::Date{2024, 12, 15}));
+    CHECK((sv::AddMonths({2025, 3, 31}, -13) == sv::Date{2024, 2, 29}));
+    CHECK((sv::CalendarGridStart({2025, 6, 17}) == sv::Date{2025, 6, 1}));   // June 2025 starts on a Sunday
+    CHECK((sv::CalendarGridStart({2025, 7, 4}) == sv::Date{2025, 6, 29}));
+    for (long z = -800; z < 800; z += 37) CHECK(sv::DaysFromCivil(sv::CivilFromDays(z)) == z);
+    CHECK(sv::FormatDate({2025, 6, 1}) == "June 1st, 2025" && sv::FormatDate({2025, 6, 12}) == "June 12th, 2025" &&
+          sv::FormatDate({2025, 6, 22}) == "June 22nd, 2025");
+}
+
+void CommandFiltering() {
+    CHECK(sv::CommandScore("Calendar", "") == 1);
+    CHECK(sv::CommandScore("Calendar", "cal") > 0);
+    CHECK(sv::CommandScore("Calendar", "cdr") > 0);             // in order, with gaps
+    CHECK(sv::CommandScore("Calendar", "rac") == 0);            // out of order
+    CHECK(sv::CommandScore("Calendar", "x") == 0);
+    CHECK(sv::CommandScore("Calendar", "cal") > sv::CommandScore("Calculator", "clr"));
+    CHECK(sv::CommandScore("Search Emoji", "emo") > sv::CommandScore("Lemonade", "emo"));   // word start beats middle
+    const sv::CommandItem sugg[] = {{"calendar", "Calendar"}, {"smile", "Search Emoji"}, {"", "Calculator"}};
+    const sv::CommandItem sett[] = {{"user", "Profile"}, {"credit-card", "Billing"}, {"settings", "Settings"}};
+    const sv::CommandGroup groups[] = {{"Suggestions", sugg}, {"Settings", sett}};
+    auto rows = sv::CommandFilter(groups, "");
+    CHECK(rows.size() == 8);                                    // two headings + six items
+    rows = sv::CommandFilter(groups, "cal");
+    CHECK(rows.size() == 3 && rows[0].second == -1 && rows[1].second == 0 && rows[2].second == 2);
+    rows = sv::CommandFilter(groups, "set");
+    CHECK(rows.size() == 2 && rows[0].first == 1 && rows[1].second == 2);
+    CHECK(sv::CommandFilter(groups, "zzz").empty());
+}
+
 }  // namespace
 
 int main() {
@@ -101,8 +365,11 @@ int main() {
             for (const char* k : {"tl", "tr", "bl", "br"})
                 CHECK(names.count("corner_" + std::string(kind) + "_r" + std::to_string(r) + "_" + k));
     for (const char* icon : {"play", "pause", "skip-back", "skip-forward", "shuffle", "repeat", "repeat-1",
-                             "volume-2", "volume-x", "music", "check"})
+                             "volume-2", "volume-x", "music", "check", "chevron-down", "chevron-right", "x",
+                             "search", "calendar", "circle", "dot", "more-horizontal", "arrow-up-down", "info",
+                             "alert-triangle", "circle-check", "loader", "grip-vertical", "inbox"})
         for (int s : sv::kIconSizes) CHECK(names.count("icon_" + std::string(icon) + "_" + std::to_string(s)));
+    for (int d : sv::kDiscSizes) CHECK(names.count("disc_" + std::to_string(d)) && names.count("circle_" + std::to_string(d)));
     CHECK(std::filesystem::exists(cache / "icon_play_20.png"));
 
     // Colours
@@ -137,7 +404,8 @@ int main() {
     CHECK(rec.calls.size() == 8);
     // A radius larger than the box: a capsule (corners only as big as half the height).
     CHECK(sv::Ui::CornerRadius(100, {0, 0, 40, 6}) == 3);
-    CHECK(sv::Ui::CornerRadius(7, {0, 0, 40, 40}) == 6);
+    CHECK(sv::Ui::CornerRadius(7, {0, 0, 40, 40}) == 7);
+    CHECK(sv::Ui::CornerRadius(33, {0, 0, 80, 80}) == 32);
     CHECK(sv::Ui::CornerRadius(1, {0, 0, 40, 40}) == 0);
 
     // Opacity scopes multiply alpha.
@@ -211,6 +479,15 @@ int main() {
     p.Update(false, 75, 200, 150);
     CHECK(Near(p.t, 0.5f) && p.Opacity() > 0.5f);
     CHECK(Near(sv::anim::EaseOutCubic(1), 1) && Near(sv::anim::EaseInOutCubic(0.5f), 0.5f));
+
+    Themes();
+    Ids();
+    Focus(ui);
+    Layers(ui, rec);
+    TextEditing();
+    TableSorting();
+    CalendarMaths();
+    CommandFiltering();
 
     std::filesystem::remove_all(cache);
     if (g_fail) return 1;

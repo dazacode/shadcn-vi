@@ -18,8 +18,9 @@ import math, os, re, struct, sys, zlib
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 HEADER = os.path.join(ROOT, 'include', 'shadcn_vi', 'assets.hpp')
 
-RADII = [2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 32]   # must match kCornerRadii in core.hpp
+RADII = list(range(2, 33))   # must match kCornerRadii in core.hpp
 ICON_SIZES = [16, 20, 24, 32]                                   # must match kIconSizes in core.hpp
+DISC_SIZES = [4, 6, 8, 10, 12, 16, 20, 24, 32]                  # must match kDiscSizes in core.hpp
 SHADOW_EXTENT, SHADOW_RADIUS = 24, 12                         # px outside the box, corner radius it was drawn for
 SS = 4                                                        # supersampling per axis on edges
 
@@ -84,6 +85,17 @@ def corner_set(r):
     return out
 
 
+def disc_set(px):
+    """A disc and a 1 px circle px across, at 2x: dots, radios, chart points, spinner dots."""
+    n = 2 * px
+    disc = lambda x, y: math.hypot(x - px, y - px) - px
+    inner = lambda x, y: math.hypot(x - px, y - px) - (px - 2)
+    fill = coverage(n, n, disc, n)
+    hole = coverage(n, n, inner, n)
+    ring = [[max(0.0, f - k) for f, k in zip(fr, kr)] for fr, kr in zip(fill, hole)]
+    return {'disc_%d' % px: (n, n, fill), 'circle_%d' % px: (n, n, ring)}
+
+
 def shadow_set():
     """A soft shadow round a box of radius SHADOW_RADIUS, reaching SHADOW_EXTENT px out. 1x (it is blurry).
     Corner piece: (E + R) square, the box corner at (E, E); edge pieces: E deep, 4 texels along."""
@@ -117,7 +129,7 @@ def shadow_set():
 
 
 # --- icons: a small SVG subset (path M L H V A Z, polygon, line, circle, rect) --------------------------------------
-NUM = re.compile(r'[MmLlHhVvAaZz]|[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?')
+NUM = re.compile(r'[MmLlHhVvAaZzCcSsQqTt]|[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?')
 
 
 def arc_points(x1, y1, rx, ry, phi, large, sweep, x2, y2):
@@ -162,6 +174,7 @@ def parse_path(d):
     subs, pts, closed = [], [], False
     x = y = sx = sy = 0.0
     i, cmd = 0, None
+    cx2 = cy2 = None   # the last cubic control point (for S)
 
     def num():
         nonlocal i
@@ -193,6 +206,33 @@ def parse_path(d):
             n = num(); x = x + n if rel else n; pts.append((x, y))
         elif C == 'V':
             n = num(); y = y + n if rel else n; pts.append((x, y))
+        elif C == 'C' or C == 'S' or C == 'Q':
+            if C == 'C':
+                p = [num() for _ in range(6)]
+                if rel:
+                    p = [p[0] + x, p[1] + y, p[2] + x, p[3] + y, p[4] + x, p[5] + y]
+                c1x, c1y, c2x, c2y, ex, ey = p
+            elif C == 'S':
+                p = [num() for _ in range(4)]
+                if rel:
+                    p = [p[0] + x, p[1] + y, p[2] + x, p[3] + y]
+                c1x, c1y = (2 * x - cx2, 2 * y - cy2) if cx2 is not None else (x, y)
+                c2x, c2y, ex, ey = p
+            else:
+                p = [num() for _ in range(4)]
+                if rel:
+                    p = [p[0] + x, p[1] + y, p[2] + x, p[3] + y]
+                qx, qy, ex, ey = p
+                c1x, c1y = x + 2 / 3 * (qx - x), y + 2 / 3 * (qy - y)
+                c2x, c2y = ex + 2 / 3 * (qx - ex), ey + 2 / 3 * (qy - ey)
+            for k in range(1, 17):
+                t = k / 16
+                mt = 1 - t
+                pts.append((mt ** 3 * x + 3 * mt * mt * t * c1x + 3 * mt * t * t * c2x + t ** 3 * ex,
+                            mt ** 3 * y + 3 * mt * mt * t * c1y + 3 * mt * t * t * c2y + t ** 3 * ey))
+            x, y = ex, ey
+            cx2, cy2 = c2x, c2y
+            continue
         elif C == 'A':
             rx, ry, phi, la, sw, nx, ny = num(), num(), num(), num(), num(), num(), num()
             ex, ey = (x + nx, y + ny) if rel else (nx, ny)
@@ -200,6 +240,7 @@ def parse_path(d):
             x, y = ex, ey
         else:
             raise ValueError('unsupported path command ' + c)
+        cx2 = cy2 = None
     if pts:
         subs.append((pts, False))
     return subs
@@ -315,6 +356,68 @@ ICONS = {
                              ('wpath', ('M15.18 9.75A3.5 3.5 0 0 1 15.18 14.25', 1.8)),
                              ('wpath', ('M17.48 7.82A6.5 6.5 0 0 1 17.48 16.18', 1.8)),
                              ('wpath', ('M19.78 5.89A9.5 9.5 0 0 1 19.78 18.11', 1.8))], False),
+    # --- the component set (Lucide) ---
+    'chevron-down': ([('path', 'm6 9 6 6 6-6')], False),
+    'chevron-up': ([('path', 'm18 15-6-6-6 6')], False),
+    'chevron-left': ([('path', 'm15 18-6-6 6-6')], False),
+    'chevron-right': ([('path', 'm9 18 6-6-6-6')], False),
+    'chevrons-up-down': ([('path', 'm7 15 5 5 5-5'), ('path', 'm7 9 5-5 5 5')], False),
+    'search': ([('circle', (11, 11, 8)), ('path', 'm21 21-4.3-4.3')], False),
+    'calendar': ([('path', 'M8 2v4'), ('path', 'M16 2v4'), ('rect', (3, 4, 18, 18, 2)), ('path', 'M3 10h18')], False),
+    'circle': ([('circle', (12, 12, 10))], False),
+    'dot': ([('circle', (12, 12, 1))], True),
+    'more-horizontal': ([('circle', (12, 12, 1)), ('circle', (19, 12, 1)), ('circle', (5, 12, 1))], False),
+    'arrow-up-down': ([('path', 'm21 16-4 4-4-4'), ('path', 'M17 20V4'), ('path', 'm3 8 4-4 4 4'), ('path', 'M7 4v16')], False),
+    'arrow-up': ([('path', 'm5 12 7-7 7 7'), ('path', 'M12 19V5')], False),
+    'arrow-down': ([('path', 'M12 5v14'), ('path', 'm19 12-7 7-7-7')], False),
+    'arrow-right': ([('path', 'M5 12h14'), ('path', 'm12 5 7 7-7 7')], False),
+    'info': ([('circle', (12, 12, 10)), ('path', 'M12 16v-4'), ('path', 'M12 8h.01')], False),
+    'alert-triangle': ([('path', 'm21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'),
+                        ('path', 'M12 9v4'), ('path', 'M12 17h.01')], False),
+    'circle-check': ([('circle', (12, 12, 10)), ('path', 'm9 12 2 2 4-4')], False),
+    'circle-x': ([('circle', (12, 12, 10)), ('path', 'm15 9-6 6'), ('path', 'm9 9 6 6')], False),
+    'loader': ([('path', 'M21 12a9 9 0 1 1-6.219-8.56')], False),
+    'plus': ([('path', 'M5 12h14'), ('path', 'M12 5v14')], False),
+    'minus': ([('path', 'M5 12h14')], False),
+    'menu': ([('path', 'M4 12h16'), ('path', 'M4 6h16'), ('path', 'M4 18h16')], False),
+    'home': ([('path', 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8'),
+              ('path', 'M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z')], False),
+    'settings': ([('path', 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z'),
+                  ('circle', (12, 12, 3))], False),
+    'user': ([('path', 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'), ('circle', (12, 7, 4))], False),
+    'bell': ([('path', 'M10.268 21a2 2 0 0 0 3.464 0'),
+              ('path', 'M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326')], False),
+    'copy': ([('rect', (8, 8, 14, 14, 2)), ('path', 'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2')], False),
+    'trash': ([('path', 'M3 6h18'), ('path', 'M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6'), ('path', 'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2')], False),
+    'file': ([('path', 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'), ('path', 'M14 2v4a2 2 0 0 0 2 2h4')], False),
+    'mail': ([('rect', (2, 4, 20, 16, 2)), ('path', 'm22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7')], False),
+    'panel-left': ([('rect', (3, 3, 18, 18, 2)), ('path', 'M9 3v18')], False),
+    'grip-vertical': ([('circle', (9, 12, 1)), ('circle', (9, 5, 1)), ('circle', (9, 19, 1)),
+                       ('circle', (15, 12, 1)), ('circle', (15, 5, 1)), ('circle', (15, 19, 1))], False),
+    'star': ([('path', 'M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z')], False),
+    'log-out': ([('path', 'm16 17 5-5-5-5'), ('path', 'M21 12H9'), ('path', 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4')], False),
+    'map-pin': ([('path', 'M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0'),
+                 ('circle', (12, 10, 3))], False),
+    'car': ([('path', 'M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2'),
+             ('circle', (7, 17, 2)), ('path', 'M9 17h6'), ('circle', (17, 17, 2))], False),
+    'sun': ([('circle', (12, 12, 4)), ('path', 'M12 2v2'), ('path', 'M12 20v2'), ('path', 'm4.93 4.93 1.41 1.41'),
+             ('path', 'm17.66 17.66 1.41 1.41'), ('path', 'M2 12h2'), ('path', 'M20 12h2'), ('path', 'm6.34 17.66-1.41 1.41'),
+             ('path', 'm19.07 4.93-1.41 1.41')], False),
+    'moon': ([('path', 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z')], False),
+    'bold': ([('path', 'M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8')], False),
+    'italic': ([('path', 'M19 4h-9'), ('path', 'M14 20H5'), ('path', 'M15 4 9 20')], False),
+    'underline': ([('path', 'M6 4v6a6 6 0 0 0 12 0V4'), ('path', 'M4 20h16')], False),
+    'inbox': ([('path', 'M22 12h-6l-2 3h-4l-2-3H2'),
+               ('path', 'M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z')], False),
+    'terminal': ([('path', 'm4 17 6-6-6-6'), ('path', 'M12 19h8')], False),
+    'smile': ([('circle', (12, 12, 10)), ('path', 'M8 14s1.5 2 4 2 4-2 4-2'), ('path', 'M9 9h.01'), ('path', 'M15 9h.01')], False),
+    'gamepad': ([('path', 'M6 11h4'), ('path', 'M8 9v4'), ('path', 'M15 12h.01'), ('path', 'M18 10h.01'),
+                 ('path', 'M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z')], False),
+    'credit-card': ([('rect', (2, 5, 20, 14, 2)), ('path', 'M2 10h20')], False),
+    'eye': ([('path', 'M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'),
+             ('circle', (12, 12, 3))], False),
+    'heart': ([('path', 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z')], False),
+    'external-link': ([('path', 'M15 3h6v6'), ('path', 'M10 14 21 3'), ('path', 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6')], False),
     'radio': ([('path', 'M16.247 7.761a6 6 0 0 1 0 8.478'), ('path', 'M19.075 4.933a10 10 0 0 1 0 14.134'),
                ('path', 'M4.925 19.067a10 10 0 0 1 0-14.134'), ('path', 'M7.753 16.239a6 6 0 0 1 0-8.478'),
                ('circle', (12, 12, 2))], False),
@@ -329,15 +432,23 @@ def icon(elements, filled, px):
     return n, n, coverage(n, n, sdf, n)
 
 
+def icon_job(job):
+    name, els, filled, px = job
+    return name, px, icon(els, filled, px)
+
+
 def main():
     png_dir = sys.argv[sys.argv.index('--png') + 1] if '--png' in sys.argv else None
     tex = {}
-    for r in RADII:
-        tex.update(corner_set(r))
+    import multiprocessing
+    with multiprocessing.Pool() as pool:
+        for part in pool.map(corner_set, RADII) + pool.map(disc_set, DISC_SIZES):
+            tex.update(part)
     tex.update(shadow_set())
-    for name, (els, filled) in ICONS.items():
-        for px in ICON_SIZES:
-            tex['icon_%s_%d' % (name, px)] = icon(els, filled, px)
+    jobs = [(name, els, filled, px) for name, (els, filled) in ICONS.items() for px in ICON_SIZES]
+    with multiprocessing.Pool() as pool:
+        for name, px, result in pool.map(icon_job, jobs):
+            tex['icon_%s_%d' % (name, px)] = result
     blobs = {name: png_bytes(w, h, rows) for name, (w, h, rows) in sorted(tex.items())}
     if png_dir:
         os.makedirs(png_dir, exist_ok=True)

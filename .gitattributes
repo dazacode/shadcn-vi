@@ -1,0 +1,34 @@
+# Normalise line endings: the repository stores LF, so Windows checkouts stop warning about CRLF.
+* text=auto
+
+# Sources and docs: always LF, on every platform.
+*.hpp  text eol=lf
+*.h    text eol=lf
+*.cpp  text eol=lf
+*.inc  text eol=lf
+*.py   text eol=lf
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.cff  text eol=lf
+*.html text eol=lf
+*.css  text eol=lf
+*.svg  text eol=lf
+*.xml  text eol=lf
+*.txt  text eol=lf
+
+# cmd.exe needs CRLF for labels and goto.
+*.cmd  text eol=crlf
+*.bat  text eol=crlf
+
+# Binary.
+*.png  binary
+*.jpg  binary
+*.ico  binary
+
+# include/shadcn_vi/assets.hpp is generated (tools/make_assets.py): keep it out of diffs and language stats.
+include/shadcn_vi/assets.hpp linguist-generated=true -diff
+docs/site/*.html linguist-documentation=true

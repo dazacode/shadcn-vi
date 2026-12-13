@@ -7,6 +7,8 @@
 #include <shadcn_vi/shadcn_vi.hpp>
 #include <shadcn_vi/text_dwrite.hpp>
 
+#include "gallery.hpp"
+
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -307,6 +309,48 @@ int main(int argc, char** argv) {
                 std::printf("width  %-28s face %d  table %6.1f px  gdi+ %6.1f px  (%+.1f%%)\n", s, face, table, real,
                             100.0f * (table - real) / real);
             }
+    }
+
+    // Every component (docs/components/<slug>.png), the galleries, the hero and docs/components.json.
+    {
+        gallery::g_cache = std::filesystem::path(cache) / "assets";
+        const std::wstring dir = out + L"\\components";
+        CreateDirectoryW(dir.c_str(), nullptr);
+        auto entries = gallery::Entries();
+        std::string json = "[\n";
+        for (std::size_t i = 0; i < entries.size(); ++i) {
+            auto& e = entries[i];
+            if (std::string_view(e.slug) == "material") e.opts.backdrop = [](Gdiplus::Bitmap& b) { Scene(b, 0); };
+            gallery::Shot(dir + L"\\" + sv::GdiplusBackend::Wide(e.slug) + L".png", e.opts, e.scene);
+            auto esc = [](std::string_view v) {
+                std::string o;
+                for (char ch : v) {
+                    if (ch == '"' || ch == '\\') o += '\\';
+                    o += ch;
+                }
+                return o;
+            };
+            json += "  {\"slug\": \"" + esc(e.slug) + "\", \"name\": \"" + esc(e.name) + "\", \"description\": \"" +
+                    esc(e.description) + "\", \"header\": \"include/shadcn_vi/" + esc(e.header) +
+                    "\", \"preview\": \"docs/components/" + esc(e.slug) + ".png\"}" + (i + 1 < entries.size() ? ",\n" : "\n");
+        }
+        json += "]\n";
+        FILE* fj = nullptr;
+        if (_wfopen_s(&fj, (out + L"\\components.json").c_str(), L"wb") == 0 && fj) {
+            std::fwrite(json.data(), 1, json.size(), fj);
+            std::fclose(fj);
+        }
+        for (int dark = 0; dark < 2; ++dark) {
+            gallery::Opts o;
+            o.dark = dark != 0;
+            o.crop = {60, 40, 1800, 1000};
+            gallery::Shot(dir + (dark ? L"\\gallery-dark.png" : L"\\gallery-light.png"), o, gallery::GalleryScene);
+        }
+        gallery::Opts h;
+        h.crop = {320, 220, 1280, 640};
+        h.backdrop = gallery::HeroBackdrop;
+        gallery::Shot(out + L"\\hero.png", h, gallery::HeroScene);
+        std::printf("%zu component previews\n", entries.size());
     }
 
 #ifdef SHADCN_VI_PLAYER_UI

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ: shadcn-vi for ScriptHook VI mods | shadcn-vi</title>
+<meta name="description" content="Questions about shadcn-vi, the shadcn/ui UI library for GTA VI ScriptHook mods: GTA Online, ImGui, mouse and controller input, resolution, non-Latin text, other games and licensing.">
+<link rel="canonical" href="https://dazacode.github.io/shadcn-vi/faq.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#09090b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="shadcn-vi">
+<meta property="og:title" content="FAQ: shadcn-vi for ScriptHook VI mods | shadcn-vi">
+<meta property="og:description" content="Questions about shadcn-vi, the shadcn/ui UI library for GTA VI ScriptHook mods: GTA Online, ImGui, mouse and controller input, resolution, non-Latin text, other games and licensing.">
+<meta property="og:url" content="https://dazacode.github.io/shadcn-vi/faq.html">
+<meta property="og:image" content="https://dazacode.github.io/shadcn-vi/images/hero.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="shadcn-vi: shadcn/ui components drawn in a GTA VI ScriptHook mod">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FAQ: shadcn-vi for ScriptHook VI mods | shadcn-vi">
+<meta name="twitter:description" content="Questions about shadcn-vi, the shadcn/ui UI library for GTA VI ScriptHook mods: GTA Online, ImGui, mouse and controller input, resolution, non-Latin text, other games and licensing.">
+<meta name="twitter:image" content="https://dazacode.github.io/shadcn-vi/images/hero.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Questions about shadcn-vi, the shadcn/ui UI library for GTA VI ScriptHook mods: GTA Online, ImGui, mouse and controller input, resolution, non-Latin text, other games and licensing.",
+  "url": "https://dazacode.github.io/shadcn-vi/faq.html",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "shadcn-vi",
+    "url": "https://dazacode.github.io/shadcn-vi/"
+  },
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "shadcn-vi",
+    "codeRepository": "https://github.com/dazacode/shadcn-vi"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="./"><img src="favicon.svg" alt="" width="24" height="24"><span>shadcn-vi</span></a>
+<nav aria-label="Main"><ul>
+<li><a href="./">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="components.html">Components</a></li>
+<li><a href="theming.html">Theming</a></li>
+<li><a href="api.html">API reference</a></li>
+<li><a href="faq.html" aria-current="page">FAQ</a></li>
+<li><a href="https://github.com/dazacode/shadcn-vi">GitHub</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main" class="wrap">
+<div class="page-head">
+<h1>FAQ</h1>
+</div>
+
+<details open>
+<summary>What is shadcn-vi?</summary>
+<p>A header-only C++20 library for drawing mod UI in GTA VI. It takes shadcn/ui's components, tokens and spacing
+and draws them through ScriptHook VI's draw calls, so a mod's menus, HUD panels and notifications look like a modern
+web app instead of a debug overlay.</p>
+</details>
+
+<details>
+<summary>Does it work in GTA Online?</summary>
+<p>No. ScriptHook VI is for story mode and refuses to run online. shadcn-vi only draws UI; it reads and changes no
+game state.</p>
+</details>
+
+<details>
+<summary>Is there a GTA VI PC version to use this with?</summary>
+<p>Not yet. ScriptHook VI currently runs against the Xbox Series executable through a Windows compatibility layer.
+See the <a href="https://github.com/modpapi/scripthook-vi">ScriptHook VI README</a> for the current state. shadcn-vi
+follows the SDK, so it will work wherever ScriptHook VI's draw calls do.</p>
+</details>
+
+<details>
+<summary>Why not Dear ImGui?</summary>
+<p>To draw ImGui yourself, a mod has to hook the game's swap chain and ship a renderer. shadcn-vi uses only the
+calls ScriptHook VI gives every mod: <code>UI_DRAW_RECT</code>, <code>UI_DRAW_TEXT</code>, <code>draw_image</code>
+and <code>texture_load</code>. It adds rounded corners, borders, shadows and icons from small embedded textures. It
+also aims at a specific look, shadcn/ui, rather than a general-purpose toolkit.</p>
+</details>
+
+<details>
+<summary>How do players control it? Is there mouse support?</summary>
+<p>With the keyboard or a gamepad, through <code>sv::Ctx</code> in <code>input.hpp</code>. Focus moves in
+submission order with Tab and spatially with the arrows or the d-pad. Enter, Space or Cross activates, and Esc or
+Circle closes the topmost popup. <code>sv::ShviInput</code> fills each frame's input from ScriptHook VI's
+<code>keyboard_register</code>. The input layer also handles a mouse pointer, but ScriptHook VI 0.4.0 does not
+report one, so in game today navigation is by focus. <code>Kbd</code> and <code>KeyHint</code> show which key or
+button does what. See <a href="getting-started.html#input">Input</a>.</p>
+</details>
+
+<details>
+<summary>What resolutions does it support?</summary>
+<p>Layout is written in pixels of a 1920x1080 screen and scaled to the real one. <code>Ui::SetScreen</code> snaps
+edges to real pixels, so 1 px borders stay sharp at 1440p and 4K. Textures are drawn at 2x. Layouts assume a 16:9
+screen.</p>
+</details>
+
+<details>
+<summary>Why does it write PNG files to disk?</summary>
+<p>ScriptHook VI's <code>texture_load</code> reads images by path. The textures (rounded corners, shadows, icons)
+are embedded in <code>assets.hpp</code>, and <code>Ui::Init</code> writes them once to a folder you choose. They are
+generated by <code>tools/make_assets.py</code>, which needs only Python.</p>
+</details>
+
+<details>
+<summary>Can it show Japanese, Chinese, Korean or Russian text?</summary>
+<p>Yes, with <code>text_dwrite.hpp</code>. The game's fonts only cover Latin-1, so any string with other characters
+is rendered by DirectWrite with Windows' font fallback on a worker thread and drawn as an image. It appears a frame
+or two later and fades in. See <a href="getting-started.html#unicode">Unicode text</a>.</p>
+</details>
+
+<details>
+<summary>Does it work with GTA V, ScriptHookV or other games?</summary>
+<p>Not out of the box. The drawing goes through a five-function <code>sv::Backend</code> interface (rect, text,
+image, text width, texture load), and only <code>backend_shvi.hpp</code> is tied to ScriptHook VI. The core headers
+are portable C++20. A backend for another renderer is a small class.</p>
+</details>
+
+<details>
+<summary>Can I use it without CMake?</summary>
+<p>Yes. Add <code>include/</code> to your include path and compile as C++20 (<code>/std:c++20 /utf-8</code> with
+MSVC).</p>
+</details>
+
+<details>
+<summary>Is this an official shadcn/ui port?</summary>
+<p>No. shadcn-vi follows shadcn/ui's design (MIT) and Lucide's icon shapes (ISC), with credit. It is not affiliated
+with or endorsed by shadcn, Vercel, Lucide, Rockstar Games or Take-Two Interactive. It ships no game files.</p>
+</details>
+
+<details>
+<summary>What licence is it under?</summary>
+<p>MIT. You can use it in free and paid mods; keep the licence notice.</p>
+</details>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>shadcn-vi is MIT licensed. The design follows <a href="https://ui.shadcn.com">shadcn/ui</a> (MIT) and the icon
+shapes follow <a href="https://lucide.dev">Lucide</a> (ISC).</p>
+<p>Not affiliated with or endorsed by shadcn, Vercel, Lucide, Rockstar Games or Take-Two Interactive.</p>
+<p><a href="https://github.com/dazacode/shadcn-vi">Source on GitHub</a> &middot; <a href="https://github.com/dazacode/shadcn-vi/blob/main/CHANGELOG.md">Changelog</a>
+&middot; <a href="https://github.com/dazacode/shadcn-vi/issues">Issues</a></p>
+</div>
+</footer>
+</body>
+</html>

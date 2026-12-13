@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theming: shadcn presets, light and dark mode | shadcn-vi</title>
+<meta name="description" content="Theme shadcn-vi like shadcn/ui: zinc, slate, stone, neutral and gray base colours, blue, green, orange, rose, violet and yellow colour themes, light and dark mode, a brand accent, radius and the type scale.">
+<link rel="canonical" href="https://dazacode.github.io/shadcn-vi/theming.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#09090b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="shadcn-vi">
+<meta property="og:title" content="Theming: shadcn presets, light and dark mode | shadcn-vi">
+<meta property="og:description" content="Theme shadcn-vi like shadcn/ui: zinc, slate, stone, neutral and gray base colours, blue, green, orange, rose, violet and yellow colour themes, light and dark mode, a brand accent, radius and the type scale.">
+<meta property="og:url" content="https://dazacode.github.io/shadcn-vi/theming.html">
+<meta property="og:image" content="https://dazacode.github.io/shadcn-vi/images/hero.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="shadcn-vi: shadcn/ui components drawn in a GTA VI ScriptHook mod">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Theming: shadcn presets, light and dark mode | shadcn-vi">
+<meta name="twitter:description" content="Theme shadcn-vi like shadcn/ui: zinc, slate, stone, neutral and gray base colours, blue, green, orange, rose, violet and yellow colour themes, light and dark mode, a brand accent, radius and the type scale.">
+<meta name="twitter:image" content="https://dazacode.github.io/shadcn-vi/images/hero.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Theme shadcn-vi like shadcn/ui: zinc, slate, stone, neutral and gray base colours, blue, green, orange, rose, violet and yellow colour themes, light and dark mode, a brand accent, radius and the type scale.",
+  "url": "https://dazacode.github.io/shadcn-vi/theming.html",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "shadcn-vi",
+    "url": "https://dazacode.github.io/shadcn-vi/"
+  },
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "shadcn-vi",
+    "codeRepository": "https://github.com/dazacode/shadcn-vi"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="./"><img src="favicon.svg" alt="" width="24" height="24"><span>shadcn-vi</span></a>
+<nav aria-label="Main"><ul>
+<li><a href="./">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="components.html">Components</a></li>
+<li><a href="theming.html" aria-current="page">Theming</a></li>
+<li><a href="api.html">API reference</a></li>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="https://github.com/dazacode/shadcn-vi">GitHub</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main" class="wrap">
+<div class="page-head">
+<h1>Theming</h1>
+<p class="lede">A <code>sv::Theme</code> holds shadcn/ui's design tokens: colours, radius, the opacity of surfaces
+over the game, and the shadow strength. Components read it from <code>ui.theme</code> on every call, so you can
+change it at any time, including between frames.</p>
+</div>
+
+<h2 id="presets">Presets</h2>
+<p>shadcn/ui's base colours and colour themes are built in, each in dark and light:</p>
+<pre><code>sv::Ui ui(backend, sv::Theme::Zinc());              // the default: zinc, dark
+ui.theme = sv::Theme::Slate(/*dark=*/false);        // slate, light
+ui.theme = sv::Theme::Preset("violet", true);       // a colour theme by name
+
+for (std::string_view name : sv::kThemePresets) { /* list them in a settings menu */ }</code></pre>
+<table>
+<thead><tr><th>Kind</th><th>Names</th></tr></thead>
+<tbody>
+<tr><td>Base colours</td><td><code>zinc</code>, <code>slate</code>, <code>stone</code>, <code>neutral</code>, <code>gray</code></td></tr>
+<tr><td>Colour themes</td><td><code>blue</code>, <code>green</code>, <code>orange</code>, <code>rose</code>, <code>violet</code>, <code>yellow</code></td></tr>
+</tbody>
+</table>
+<p>An unknown name gives zinc. Colour themes are a base colour with their own <code>primary</code>; see
+<code>Theme::WithPrimary</code>.</p>
+
+<h2 id="brand">Brand colour</h2>
+<p><code>brand</code> is an accent for your mod's identity, for example Spotify green for a music player. It colours
+active toggles and other "on" states. shadcn's own <code>accent</code> token keeps its shadcn meaning: the hover
+surface.</p>
+<pre><code>ui.theme = sv::Theme::Zinc().WithBrand(sv::Rgb(0x1ED760));</code></pre>
+
+<h2 id="tokens">Tokens</h2>
+<p>Colours are <code>0xRRGGBBAA</code>. <code>sv::Rgb(0xRRGGBB)</code> makes an opaque one, and
+<code>sv::Alpha(c, 0.9f)</code> is Tailwind's <code>bg-primary/90</code>. <code>sv::Mix(a, b, t)</code> blends two
+colours.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Token</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td><code>background</code>, <code>foreground</code></td><td>Page surface and default text</td></tr>
+<tr><td><code>card</code>, <code>cardForeground</code></td><td>Cards</td></tr>
+<tr><td><code>popover</code>, <code>popoverForeground</code></td><td>Popovers, menus, toasts</td></tr>
+<tr><td><code>primary</code>, <code>primaryForeground</code></td><td>Default buttons, slider ranges, progress</td></tr>
+<tr><td><code>secondary</code>, <code>secondaryForeground</code></td><td>Secondary buttons and badges</td></tr>
+<tr><td><code>muted</code>, <code>mutedForeground</code></td><td>Subdued surfaces and descriptions</td></tr>
+<tr><td><code>accent</code>, <code>accentForeground</code></td><td>Hover and focus surfaces</td></tr>
+<tr><td><code>destructive</code>, <code>destructiveForeground</code></td><td>Destructive actions</td></tr>
+<tr><td><code>border</code>, <code>input</code>, <code>ring</code></td><td>Borders, input borders, focus rings</td></tr>
+<tr><td><code>chart[5]</code></td><td>Chart series colours</td></tr>
+<tr><td><code>brand</code></td><td>Your mod's accent (defaults to <code>primary</code>)</td></tr>
+<tr><td><code>radius</code></td><td>shadcn's <code>--radius</code>, 10 px. <code>RadiusSm/Md/Lg/Xl()</code> give
+<code>rounded-sm</code> to <code>rounded-xl</code></td></tr>
+<tr><td><code>surfaceOpacity</code></td><td>Cards and toasts let a little of the game through (0.94)</td></tr>
+<tr><td><code>shadowOpacity</code></td><td>Soft shadow under cards and toasts (0.30; 0 turns it off)</td></tr>
+<tr><td><code>dark</code></td><td>Whether the theme is a dark one</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="type">Type scale</h2>
+<p>Tailwind's sizes, as <code>sv::text::xs</code>, <code>sm</code>, <code>base</code>, <code>lg</code> and
+<code>xl</code> (12/16, 14/20, 16/24, 18/28 and 20/28 px). <code>.Medium()</code> switches to the bold face, and
+<code>.Leading(px)</code> changes the line height. The faces are the game's: Segoe UI, Segoe UI Bold and
+Bahnschrift (<code>sv::font::Display</code>).</p>
+<pre><code>sv::Text(ui, {x, y}, "Settings", {sv::text::lg.Medium()});
+sv::MutedText(ui, {x, y + 28}, "Saved for this save game", {sv::text::xs});</code></pre>
+
+<h2 id="material">Material</h2>
+<p><code>sv::Material</code> is not part of shadcn/ui. It is an Apple-style panel for media UIs: a translucent
+warm-neutral fill, optionally tinted toward a colour such as the album art's average, with a 1 px white hairline
+and a wide soft shadow. The engine cannot blur what is behind a panel, so the material uses opacity and tint
+instead.</p>
+<pre><code>sv::MaterialProps m;
+m.tint = coverAverage;    // 0: no tint
+sv::Material(ui, {1440, 760, 456, 296}, m);</code></pre>
+
+<h2 id="opacity">Fading a whole panel</h2>
+<pre><code>{
+    sv::ScopedOpacity fade(ui, presence.Opacity());   // multiplies every colour's alpha in this scope
+    sv::Card(ui, rect);
+    // ...
+}</code></pre>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>shadcn-vi is MIT licensed. The design follows <a href="https://ui.shadcn.com">shadcn/ui</a> (MIT) and the icon
+shapes follow <a href="https://lucide.dev">Lucide</a> (ISC).</p>
+<p>Not affiliated with or endorsed by shadcn, Vercel, Lucide, Rockstar Games or Take-Two Interactive.</p>
+<p><a href="https://github.com/dazacode/shadcn-vi">Source on GitHub</a> &middot; <a href="https://github.com/dazacode/shadcn-vi/blob/main/CHANGELOG.md">Changelog</a>
+&middot; <a href="https://github.com/dazacode/shadcn-vi/issues">Issues</a></p>
+</div>
+</footer>
+</body>
+</html>
