@@ -36,7 +36,7 @@ assume 16:9.
 | Header | |
 |---|---|
 | `core.hpp` | colours (`0xRRGGBBAA`, `Alpha`, `Mix`), `Rect`, `Theme` (zinc dark, radius 8, `brand` accent override, `surfaceOpacity` 0.94), `Type` / `text::xs..xl`, `Backend`, `Ui` (rounded rects, 1 px borders, corner masks, shadows, text, icons, textures), `ScopedOpacity` |
-| `components.hpp` | `Text`, `MutedText`, `Dot`, `Card`, `Separator`, `Badge`, `Button`, `Progress`, `Slider`, `Kbd`, `KeyHint`, `Image` (avatar), `Toast` |
+| `components.hpp` | `Text`, `MutedText`, `Dot`, `Card`, `Separator`, `Badge`, `Button`, `Progress`, `Slider`, `Kbd`, `KeyHint`, `Image` (avatar), `Toast`, `Material` (Apple-style frosted panel: translucent fill, optional tint, white hairline, wide shadow) |
 | `layout.hpp` | `AlignIn`, `CenterIn`, `StackLength`, `Row`, `Column` |
 | `anim.hpp` | easing curves, `Approach`, `Presence` (enter / exit), `Tween`, `FrameClock` |
 | `backend_shvi.hpp` | the ScriptHook VI backend |
@@ -62,8 +62,8 @@ assume 16:9.
 ## Icons
 
 Lucide shapes on Lucide's 24-unit grid with 2-unit round strokes: play, pause, skip-back, skip-forward (filled, as
-music players use them), shuffle, repeat, repeat-1, volume, volume-1, volume-2, volume-x, music, check, x, radio.
-Each at 16, 20 and 24 px. `ui.Icon("shuffle", box, 20, color)`.
+music players use them), shuffle, repeat, repeat-1, volume, volume-1, volume-2, volume-x, music, check, x, radio; and SF Symbols-style solid glyphs with rounded corners: play-fill, pause-fill,
+backward-fill, forward-fill, speaker-fill, speaker-wave-3-fill. Each at 16, 20, 24 and 32 px. `ui.Icon("shuffle", box, 20, color)`.
 
 ## Build, tests, previews
 

@@ -77,6 +77,46 @@ std::wstring MakeCover(const std::wstring& dir) {
     return path;
 }
 
+// A white cover with black line art: the hardest case for masked corners.
+std::wstring MakeWhiteCover(const std::wstring& dir) {
+    Gdiplus::Bitmap img(300, 300, PixelFormat32bppARGB);
+    Gdiplus::Graphics g(&img);
+    g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+    g.Clear(Gdiplus::Color(255, 246, 246, 244));
+    Gdiplus::Pen pen(Gdiplus::Color(255, 20, 20, 20), 10);
+    Gdiplus::SolidBrush black(Gdiplus::Color(255, 20, 20, 20));
+    g.DrawEllipse(&pen, 90, 50, 120, 120);
+    g.FillEllipse(&black, 120, 90, 20, 26);
+    g.FillEllipse(&black, 160, 90, 20, 26);
+    g.DrawLine(&pen, 150, 170, 150, 250);
+    g.DrawLine(&pen, 150, 250, 100, 290);
+    g.DrawLine(&pen, 150, 250, 200, 290);
+    CLSID png{};
+    UINT n = 0, size = 0;
+    Gdiplus::GetImageEncodersSize(&n, &size);
+    std::vector<BYTE> buf(size);
+    auto* enc = reinterpret_cast<Gdiplus::ImageCodecInfo*>(buf.data());
+    Gdiplus::GetImageEncoders(n, size, enc);
+    for (UINT i = 0; i < n; ++i)
+        if (std::wstring(enc[i].MimeType) == L"image/png") png = enc[i].Clsid;
+    const std::wstring path = dir + L"\\cover_white.png";
+    img.Save(path.c_str(), &png, nullptr);
+    return path;
+}
+
+// Average colour of an image file (the mod does this with WIC).
+sv::Color Average(const std::wstring& path) {
+    Gdiplus::Bitmap b(path.c_str());
+    unsigned sum[3] = {0, 0, 0}, n = 0;
+    for (UINT y = 0; y < b.GetHeight(); y += 8)
+        for (UINT x = 0; x < b.GetWidth(); x += 8) {
+            Gdiplus::Color c;
+            b.GetPixel(static_cast<INT>(x), static_cast<INT>(y), &c);
+            sum[0] += c.GetR(), sum[1] += c.GetG(), sum[2] += c.GetB(), ++n;
+        }
+    return ((sum[0] / n) << 24) | ((sum[1] / n) << 16) | ((sum[2] / n) << 8) | 0xFFu;
+}
+
 std::string Narrow(const std::wstring& w) {
     std::string s;
     for (wchar_t c : w) s += static_cast<char>(c < 128 ? c : '?');
@@ -269,37 +309,45 @@ int main(int argc, char** argv) {
     }
 
 #ifdef SHADCN_VI_PLAYER_UI
-    for (int shot = 0; shot < 2; ++shot) {
+    const std::wstring whitePath = MakeWhiteCover(cache);
+    for (int shot = 0; shot < 3; ++shot) {
         sv::GdiplusBackend be(W, H);
         Scene(be.bitmap(), 1);
-        sv::Ui ui(be, sv::Theme::Zinc().WithBrand(sr::ui::layout::kSpotify));
+        sv::Ui ui(be);
         ui.Init(std::filesystem::path(cache) / "assets");
+        const std::wstring& coverFile = shot == 1 ? whitePath : coverPath;
         sr::ui::layout::Art art;
-        art.cover = ui.LoadTexture(Narrow(coverPath));
+        art.cover = shot == 2 ? sv::Texture{} : ui.LoadTexture(Narrow(coverFile));
+        art.tint = shot == 2 ? 0 : Average(coverFile);
         sr::media::Track t;
         t.present = true;
-        t.playing = shot == 0;
-        t.title = shot == 0 ? "Virtuous" : "A Very Long Song Title That Will Not Fit In The Card";
-        t.artist = "Mo Beats";
-        t.album = "Motion";
-        t.positionMs = 103000;
-        t.durationMs = 148000;
+        t.playing = shot != 1;
+        t.title = shot == 1 ? "A Very Long Song Title That Will Not Fit In The Panel" : "Virtuous";
+        t.artist = shot == 1 ? "Juicy J" : "Mo Beats";
+        t.album = shot == 1 ? "FN 1.5" : "Motion";
+        t.positionMs = shot == 1 ? 19000 : 103000;
+        t.durationMs = shot == 2 ? 0 : shot == 1 ? 90000 : 148000;
         t.sampledAtMs = 1000;
-        t.shuffle = true;
-        t.repeat = shot == 0 ? 0 : 1;
+        t.shuffle = shot == 1;
+        t.repeat = shot == 1 ? 1 : 0;
         t.canShuffle = t.canRepeat = true;
         sr::ui::Frame f;
         f.menuOpen = true;
         f.selected = true;
         f.realStation = false;   // draw the stand-in name lines where the game draws its own
         f.track = &t;
-        f.volume = 0.85f;
+        f.volume = shot == 1 ? 0.4f : 0.85f;
         f.stationName = "Spotify";
         const sr::ui::Keys keys{"[", "'", "]", ";", "/", "-", "="};
+        sr::ui::layout::Motion m;
+        m.hints = shot == 0 ? 1.0f : 0.0f;                        // the hints show for a few seconds after opening
+        m.artScale = t.playing ? 1.0f : 0.92f;
+        if (shot == 1) m.pulse[static_cast<int>(sr::ui::Control::Next)] = 1.0f;   // a key tap at its deepest
         sr::ui::layout::Name(ui, f);
-        sr::ui::layout::Panel(ui, f, keys, 1.0f, 1000, art);
+        sr::ui::layout::Panel(ui, f, keys, 1.0f, 1000, art, m);
         sr::ui::layout::Toast(ui, t, 1.0f, art);
-        be.SavePng(out + (shot == 0 ? L"\\player.png" : L"\\player-paused.png"));
+        static const wchar_t* names[] = {L"\\player.png", L"\\player-paused.png", L"\\player-noart.png"};
+        be.SavePng(out + names[shot]);
     }
 #endif
     std::printf("previews written\n");

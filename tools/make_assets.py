@@ -18,8 +18,8 @@ import math, os, re, struct, sys, zlib
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 HEADER = os.path.join(ROOT, 'include', 'shadcn_vi', 'assets.hpp')
 
-RADII = [2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32]   # must match kCornerRadii in core.hpp
-ICON_SIZES = [16, 20, 24]                                     # must match kIconSizes in core.hpp
+RADII = [2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 32]   # must match kCornerRadii in core.hpp
+ICON_SIZES = [16, 20, 24, 32]                                   # must match kIconSizes in core.hpp
 SHADOW_EXTENT, SHADOW_RADIUS = 24, 12                         # px outside the box, corner radius it was drawn for
 SS = 4                                                        # supersampling per axis on edges
 
@@ -216,11 +216,16 @@ class Shape:
     """Signed distance (24-unit grid) of one SVG element: stroke 2 units, round caps and joins; filled when asked."""
 
     def __init__(self, kind, args, fill):
-        self.kind, self.fill = kind, fill
-        if kind in ('path', 'polygon', 'line'):
-            if kind == 'path':
+        self.kind, self.fill, self.half = kind, fill, 1.0
+        if kind == 'wpath':                 # a stroke of another width: (d, width)
+            args, width = args
+            self.half = width / 2
+        if kind == 'solid':                 # a filled polygon with rounded corners: (points, radius)
+            args, self.round = args
+        if kind in ('path', 'wpath', 'polygon', 'line', 'solid'):
+            if kind in ('path', 'wpath'):
                 subs = parse_path(args)
-            elif kind == 'polygon':
+            elif kind in ('polygon', 'solid'):
                 v = [float(t) for t in args.split()]
                 subs = [(list(zip(v[0::2], v[1::2])), True)]
             else:
@@ -241,7 +246,7 @@ class Shape:
             return abs(math.hypot(x - cx, y - cy) - r) - 1
         if self.kind == 'rect':
             return abs(self.rect_sd(x, y)) - 1
-        return min(seg_dist(x, y, *s) for s in self.segs) - 1
+        return min(seg_dist(x, y, *s) for s in self.segs) - self.half
 
     def rect_sd(self, x, y):
         rx, ry, w, h, r = self.args
@@ -259,6 +264,11 @@ class Shape:
         return hit
 
     def sd(self, x, y):
+        if self.kind == 'solid':            # the polygon grown by its radius: rounded corners, no stroke
+            d = min(seg_dist(x, y, *s) for s in self.segs)
+            return (-d if self.inside(x, y) else d) - self.round
+        if self.kind == 'srect':            # a solid rounded rect: (x, y, w, h, r)
+            return self.rect_sd(x, y)
         s = self.stroke(x, y)
         if not self.fill:
             return s
@@ -294,6 +304,17 @@ ICONS = {
     'music': ([('path', 'M9 18V5l12-2v13'), ('circle', (6, 18, 3)), ('circle', (18, 16, 3))], False),
     'check': ([('path', 'M20 6 9 17l-5-5')], False),
     'x': ([('path', 'M18 6 6 18'), ('path', 'm6 6 12 12')], False),
+    # SF Symbols-style solid glyphs (play.fill, pause.fill, backward.fill, forward.fill, speaker.fill,
+    # speaker.wave.3.fill): filled shapes with rounded corners, not strokes.
+    'play-fill': ([('solid', ('8 5.5 19 12 8 18.5', 2.0))], False),
+    'pause-fill': ([('srect', (5.5, 3.5, 4.5, 17, 1.5)), ('srect', (14, 3.5, 4.5, 17, 1.5))], False),
+    'forward-fill': ([('solid', ('2.5 7 11.5 12 2.5 17', 1.5)), ('solid', ('12 7 21 12 12 17', 1.5))], False),
+    'backward-fill': ([('solid', ('21.5 7 12.5 12 21.5 17', 1.5)), ('solid', ('12 7 3 12 12 17', 1.5))], False),
+    'speaker-fill': ([('solid', ('7.5 9.5 11.5 9.5 16.5 5 16.5 19 11.5 14.5 7.5 14.5', 1.0))], False),
+    'speaker-wave-3-fill': ([('solid', ('3 9.5 7 9.5 12 5 12 19 7 14.5 3 14.5', 1.0)),
+                             ('wpath', ('M15.18 9.75A3.5 3.5 0 0 1 15.18 14.25', 1.8)),
+                             ('wpath', ('M17.48 7.82A6.5 6.5 0 0 1 17.48 16.18', 1.8)),
+                             ('wpath', ('M19.78 5.89A9.5 9.5 0 0 1 19.78 18.11', 1.8))], False),
     'radio': ([('path', 'M16.247 7.761a6 6 0 0 1 0 8.478'), ('path', 'M19.075 4.933a10 10 0 0 1 0 14.134'),
                ('path', 'M4.925 19.067a10 10 0 0 1 0-14.134'), ('path', 'M7.753 16.239a6 6 0 0 1 0-8.478'),
                ('circle', (12, 12, 2))], False),

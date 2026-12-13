@@ -57,6 +57,30 @@ inline Rect Card(Ui& ui, Rect r, const CardProps& p = {}) {
 // The colour behind a card's content (to mask image corners against).
 inline Color CardSurface(const Ui& ui) { return Alpha(ui.theme.card, ui.theme.surfaceOpacity); }
 
+// ---- Material (Apple-style frosted panel) -----------------------------------------------------------------------------
+// The engine cannot blur, so the material is a translucent warm-neutral fill (optionally tinted toward a colour, e.g.
+// the cover art's average, as iOS does), a 1 px white hairline inside its edge and a wide soft shadow.
+struct MaterialProps {
+    float radius = 24;
+    Color base = Rgb(0x1E1E20);     // rgb(30,30,32)
+    float opacity = 0.72f;
+    Color tint = 0;                 // != 0: mixed into the fill by tintAmount
+    float tintAmount = 0.2f;
+    Color hairline = 0xFFFFFF1Au;   // white 10%
+    float shadowExtent = 40, shadowOffset = 10, shadowStrength = 0.35f;
+};
+// The fill colour (to mask image corners against).
+inline Color MaterialFill(const MaterialProps& p) {
+    const Color rgb = p.tint ? Mix(p.base | 0xFFu, p.tint | 0xFFu, p.tintAmount) : (p.base | 0xFFu);
+    return Alpha(rgb, p.opacity);
+}
+inline Rect Material(Ui& ui, Rect r, const MaterialProps& p = {}) {
+    if (p.shadowStrength > 0) ui.Shadow(r, p.shadowOffset, p.shadowExtent, p.shadowStrength);
+    ui.RoundedRect(r, p.radius, MaterialFill(p));
+    if (p.hairline) ui.RoundedBorder(r, p.radius, p.hairline);
+    return r;
+}
+
 // ---- Separator -------------------------------------------------------------------------------------------------------
 inline Rect Separator(Ui& ui, Vec2 pos, float length, bool vertical = false) {
     const Rect r = vertical ? Rect{pos.x, pos.y, 1, length} : Rect{pos.x, pos.y, length, 1};

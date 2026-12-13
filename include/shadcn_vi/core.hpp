@@ -132,8 +132,8 @@ struct Texture {
     bool ok = false;
 };
 
-inline constexpr int kCornerRadii[] = {2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32};   // tools/make_assets.py
-inline constexpr int kIconSizes[] = {16, 20, 24};
+inline constexpr int kCornerRadii[] = {2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 32};   // tools/make_assets.py
+inline constexpr int kIconSizes[] = {16, 20, 24, 32};
 inline constexpr float kShadowExtent = 24, kShadowRadius = 12;
 
 enum class Corner { TL, TR, BL, BR };
@@ -329,19 +329,17 @@ public:
     }
 
     // ---- icons --------------------------------------------------------------------------------------------------
-    // A Lucide icon centred in `box` at `size` px (16, 20 or 24 have exact textures; others scale the nearest).
+    // An icon centred in `box` at `size` px. 16, 20, 24 and 32 have exact textures; other sizes scale the next
+    // larger one down (textures are 2x, so that stays sharp).
     void Icon(std::string_view name, Rect box, float size, Color c) {
-        int pick = kIconSizes[0];
+        int pick = kIconSizes[std::size(kIconSizes) - 1];
         for (int s : kIconSizes)
-            if (static_cast<float>(s) <= size + 0.01f) pick = s;
-        if (static_cast<float>(pick) < size - 0.01f)
-            for (int s : kIconSizes)
-                if (static_cast<float>(s) >= size) { pick = s; break; }
+            if (static_cast<float>(s) >= size - 0.01f) { pick = s; break; }
         std::string key = "icon_";
         key += name;
         key += '_';
         key += std::to_string(pick);
-        const Rect r{std::round(box.CenterX() - size / 2), std::round(box.CenterY() - size / 2), size, size};
+        const Rect r{box.CenterX() - size / 2, box.CenterY() - size / 2, size, size};
         DrawImage(Asset(key), r, c);
     }
 
