@@ -54,6 +54,10 @@ assume 16:9.
 - **Text**: the engine sizes text by the font's full line (ascent + descent = 1.331 em for Segoe UI), so
   `Ui::Scale(type)` is `size * 1.331 / (1080 * 0.06)` and the glyphs sit in the CSS line box with half-leading.
   `Truncate` cuts with an ellipsis using the backend's widths (the SDK's advance table).
+- **Non-Latin text**: the engine's ImGui font atlases hold U+0020..U+00FF only. A string with anything beyond
+  goes, whole, through `text_dwrite.hpp` (DirectWrite with system font fallback, on a worker thread): a white PNG at
+  2x, cached by hash of (text, face, size), drawn tinted on the engine text's baseline; truncation is by grapheme.
+  `ui.SetTextFallback(&text)` once, `ui.Shutdown()` at unload.
 - Every texture is drawn at 2x its 1080p size (a 1 px border is 2 texels), so bilinear sampling averages exactly 2x2.
 
 `tools/make_assets.py` (pure Python, no packages) draws the textures and writes `include/shadcn_vi/assets.hpp`:

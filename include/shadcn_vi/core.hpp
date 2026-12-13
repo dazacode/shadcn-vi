@@ -7,6 +7,8 @@
 #pragma once
 #include <algorithm>
 #include <array>
+#include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -16,6 +18,7 @@
 #include <string_view>
 #include <system_error>
 #include <unordered_map>
+#include <vector>
 
 #include "assets.hpp"
 
@@ -127,6 +130,54 @@ public:
     virtual bool TextureLoad(const char* utf8Path, std::uint32_t* id) = 0;
 };
 
+// --- text the engine cannot draw ------------------------------------------------------------------------------------
+// The engine's fonts are Dear ImGui atlases baked with ImGui's default glyph ranges (ScriptHookVI.dll keeps only
+// GetGlyphRangesDefault): U+0020..U+00FF. Anything else (CJK, Hangul, Cyrillic, Greek, Arabic, Thai, even Latin
+// Extended) draws as boxes, so a string holding any such code point goes through a TextFallback (text_dwrite.hpp)
+// as a whole: rendered to a white PNG, drawn as an image tinted by the text colour.
+inline bool NeedsFallback(std::string_view s) {
+    for (std::size_t i = 0; i < s.size();) {
+        const unsigned char c = static_cast<unsigned char>(s[i]);
+        if (c < 0x80) { ++i; continue; }
+        std::uint32_t cp = 0;
+        std::size_t len = 0;
+        if ((c & 0xE0) == 0xC0) cp = c & 0x1Fu, len = 2;
+        else if ((c & 0xF0) == 0xE0) cp = c & 0x0Fu, len = 3;
+        else if ((c & 0xF8) == 0xF0) cp = c & 0x07u, len = 4;
+        else return true;                                   // not UTF-8: the engine would show a box
+        if (i + len > s.size()) return true;
+        for (std::size_t k = 1; k < len; ++k) cp = (cp << 6) | (static_cast<unsigned char>(s[i + k]) & 0x3Fu);
+        if (cp > 0xFF) return true;
+        i += len;
+    }
+    return false;
+}
+
+// One string rendered by a TextFallback, in px at the em size it was asked for. Fields are valid once `ready`.
+struct FallbackText {
+    std::atomic<bool> ready{false};
+    bool failed = false;
+    std::string path;                 // UTF-8 path of the PNG: white on transparent, at 2x
+    float width = 0;                  // advance width
+    float bmpW = 0, bmpH = 0;         // the image's size
+    float originX = 0, baselineY = 0; // the text's start and baseline inside the image
+    float ascent = 0;                 // the engine face's ascent: its baseline is this far below the line top
+    std::vector<std::uint32_t> cut;   // UTF-8 byte offset after each grapheme cluster
+    std::vector<float> advance;       // width up to each cut
+    float ellipsis = 0;               // width of "..."
+    std::chrono::steady_clock::time_point readyAt{};
+};
+
+// Renders strings the engine cannot, off the draw path. Get never blocks: it queues the string and returns its
+// record (not ready yet), or nullptr when it cannot take more.
+class TextFallback {
+public:
+    virtual ~TextFallback() = default;
+    virtual const FallbackText* Get(std::string_view utf8, int font, float emPx) = 0;
+    virtual void Shutdown() = 0;   // stops and joins its worker
+    float fadeMs = 120;            // a string fades in over this once it is ready
+};
+
 struct Texture {
     std::uint32_t id = 0;
     bool ok = false;
@@ -147,6 +198,14 @@ public:
     float opacity = 1;   // multiplies every colour's alpha (see ScopedOpacity)
 
     Backend& backend() { return *backend_; }
+
+    // Strings the engine cannot draw go through `f` (e.g. a DWriteText). nullptr: the engine draws them (boxes).
+    void SetTextFallback(TextFallback* f) { fallback_ = f; }
+    // At unload: stops the text fallback's worker (joins it).
+    void Shutdown() {
+        if (fallback_) fallback_->Shutdown();
+    }
+    int maxTextTextures = 256;   // texture_load has no unload and the host's image slots are finite
 
     // The real screen in pixels, for snapping edges. Layout stays in 1920x1080 reference px.
     void SetScreen(float widthPx, float heightPx) {
@@ -298,11 +357,27 @@ public:
 
     // ---- text ---------------------------------------------------------------------------------------------------
     static float Scale(Type t) { return t.size * kFontLine[Face(t.font)] / (kRefH * kEngineTextHeight); }
-    float TextWidth(std::string_view s, Type t) { return backend_->TextWidth(s, Scale(t), t.font) * kRefW; }
+    float TextWidth(std::string_view s, Type t) {
+        if (const FallbackText* f = Fallback(s, t); f && !f->failed) return f->width;
+        return backend_->TextWidth(s, Scale(t), t.font) * kRefW;
+    }
 
     // `s` cut on UTF-8 boundaries to fit maxW px, ending in "..." when cut (Tailwind's truncate).
     std::string Truncate(std::string_view s, float maxW, Type t) {
         if (maxW <= 0) return {};
+        if (fallback_ && NeedsFallback(s)) {
+            // By grapheme cluster, with the fallback's own widths. Until they are known, the whole string (it is
+            // not drawn before it is ready either).
+            const FallbackText* f = Fallback(s, t);
+            if (!f || f->failed) return std::string(s);
+            if (f->width <= maxW) return std::string(s);
+            std::size_t keep = 0;
+            for (std::size_t i = 0; i < f->cut.size(); ++i)
+                if (f->advance[i] + f->ellipsis <= maxW) keep = f->cut[i];
+            std::string out(s.substr(0, keep));
+            while (!out.empty() && out.back() == ' ') out.pop_back();
+            return out + "...";
+        }
         if (TextWidth(s, t) <= maxW) return std::string(s);
         const float dots = TextWidth("...", t);
         std::size_t keep = 0;
@@ -324,6 +399,7 @@ public:
         if (s.empty() || !Visible(c)) return;
         const float content = t.size * kFontLine[Face(t.font)];
         const float y = lineTop + (t.lineHeight - content) / 2;
+        if (fallback_ && NeedsFallback(s) && DrawFallback(s, x, y, t, c, a)) return;
         const std::string z(s);
         backend_->Text(z.c_str(), SnapX(x) / kRefW, y / kRefH, Scale(t), t.font, Fade(c), static_cast<int>(a));
     }
@@ -360,6 +436,39 @@ public:
 private:
     static int Face(int f) { return f >= 0 && f <= 2 ? f : 0; }
 
+    // The fallback's record for s (nullptr: no fallback, s is drawable, or it is not measured yet).
+    const FallbackText* Fallback(std::string_view s, Type t) {
+        if (!fallback_ || !NeedsFallback(s)) return nullptr;
+        const FallbackText* f = fallback_->Get(s, Face(t.font), t.size);
+        return f && f->ready.load(std::memory_order_acquire) ? f : nullptr;
+    }
+
+    // Draws s from the fallback's image with the engine's baseline (lineTop + ascent) and align. Returns false when
+    // the engine should draw it instead (the fallback failed, or the texture budget is spent).
+    bool DrawFallback(std::string_view s, float x, float engineTop, Type t, Color c, Align a) {
+        const FallbackText* f = fallback_->Get(s, Face(t.font), t.size);
+        if (!f) return false;
+        if (!f->ready.load(std::memory_order_acquire)) return true;   // not ready: nothing yet
+        if (f->failed) return false;
+        if (!textures_.count(f->path)) {
+            if (textTextures_ >= maxTextTextures) return false;
+            ++textTextures_;
+        }
+        const Texture tex = LoadTexture(f->path);
+        if (!tex.ok) return false;
+        float fade = 1;
+        if (fallback_->fadeMs > 0) {
+            const float ms =
+                std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - f->readyAt).count();
+            fade = std::clamp(ms / fallback_->fadeMs, 0.0f, 1.0f);
+        }
+        const float start = a == Align::Left ? x : a == Align::Center ? x - f->width / 2 : x - f->width;
+        const float left = SnapX(start - f->originX), top = SnapY(engineTop + f->ascent - f->baselineY);
+        if (!tex.ok || !Visible(c)) return true;
+        backend_->Image(tex.id, left / kRefW, top / kRefH, f->bmpW / kRefW, f->bmpH / kRefH, Fade(Alpha(c, fade)));
+        return true;
+    }
+
     void DrawCorner(const char* kind, int radius, Corner k, Rect r, Color c) {
         static constexpr const char* kNames[] = {"tl", "tr", "bl", "br"};
         char name[48];
@@ -372,6 +481,8 @@ private:
     std::filesystem::path cacheDir_;
     bool ready_ = false;
     std::unordered_map<std::string, Texture> textures_;
+    TextFallback* fallback_ = nullptr;
+    int textTextures_ = 0;
     float screenW_ = kRefW, screenH_ = kRefH;
 };
 

@@ -3,7 +3,9 @@
 
 #include <cmath>
 #include <cstdio>
+#include <memory>
 #include <set>
+#include <unordered_map>
 #include <string>
 #include <vector>
 
@@ -49,6 +51,26 @@ public:
         *id = static_cast<std::uint32_t>(loaded.size());
         return true;
     }
+};
+
+// A fallback that is ready at once: every cluster (byte, here) 10 px wide, "..." 6 px.
+class FakeFallback final : public sv::TextFallback {
+public:
+    std::unordered_map<std::string, std::unique_ptr<sv::FallbackText>> recs;
+    const sv::FallbackText* Get(std::string_view s, int, float) override {
+        auto& r = recs[std::string(s)];
+        if (!r) {
+            r = std::make_unique<sv::FallbackText>();
+            r->path = "fake/" + std::string(s);
+            r->width = 10.0f * static_cast<float>(s.size());
+            r->bmpW = r->width + 4, r->bmpH = 24, r->originX = 2, r->baselineY = 18, r->ascent = 15;
+            for (std::size_t i = 1; i <= s.size(); ++i) r->cut.push_back(static_cast<std::uint32_t>(i)), r->advance.push_back(10.0f * i);
+            r->ellipsis = 6;
+            r->ready = true;
+        }
+        return r.get();
+    }
+    void Shutdown() override {}
 };
 
 bool Near(float a, float b, float eps = 1e-3f) { return std::fabs(a - b) <= eps; }
@@ -132,6 +154,29 @@ int main() {
     const sv::Rect s = ui.Snap({10.2f, 10.2f, 33.3f, 7.7f});
     CHECK(Near(std::round(s.x * 4 / 3), s.x * 4 / 3) && Near(std::round(s.Right() * 4 / 3), s.Right() * 4 / 3));
     ui.SetScreen(1920, 1080);
+
+    // Text the engine cannot draw: above U+00FF (its atlases hold U+0020..U+00FF only).
+    CHECK(!sv::NeedsFallback("Caf\xC3\xA9 Motion"));                 // e acute: Latin-1, engine
+    CHECK(sv::NeedsFallback("\xE7\xB5\x90\xE6\x9D\x9F band"));     // Han + Latin: all of it via the fallback
+    CHECK(sv::NeedsFallback("\xD0\x9A\xD0\xB8\xD0\xBD\xD0\xBE")); // Cyrillic
+    CHECK(sv::NeedsFallback("\xC5\x81\xC3\xB3" "d\xC5\xBA"));         // Latin Extended-A
+    {
+        FakeFallback fb;
+        fb.fadeMs = 0;
+        ui.SetTextFallback(&fb);
+        const std::string jp = "\xE7\xB5\x90";   // one Han character (3 bytes = 3 fake clusters)
+        CHECK(Near(ui.TextWidth(jp, sv::text::sm), 30));
+        rec.calls.clear();
+        ui.DrawText(jp, 100, 200, sv::text::sm, 0xFFFFFFFFu);
+        CHECK(rec.calls.size() == 1 && rec.calls[0].kind == 'I');
+        // Baseline: engine line top + ascent; the image's baseline at baselineY.
+        const float engineTop = 200 + (20 - 14 * 1.3308f) / 2;
+        CHECK(Near(rec.calls[0].y * 1080, std::round(engineTop + 15 - 18), 0.01f));
+        CHECK(Near(rec.calls[0].x * 1920, 98, 0.01f));
+        const std::string longer = jp + jp + jp;   // 9 clusters, 90 px
+        CHECK(ui.Truncate(longer, 50, sv::text::sm) == longer.substr(0, 4) + "...");   // 40 + 6 <= 50
+        ui.SetTextFallback(nullptr);
+    }
 
     // Components return the rect they drew.
     const sv::Rect b = sv::Badge(ui, {10, 10}, "Spotify", {sv::BadgeVariant::Outline, sv::Rgb(0x1ED760)});

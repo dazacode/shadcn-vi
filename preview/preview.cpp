@@ -5,6 +5,7 @@
 //   preview <outDir> <cacheDir>
 #include <shadcn_vi/backend_gdiplus.hpp>
 #include <shadcn_vi/shadcn_vi.hpp>
+#include <shadcn_vi/text_dwrite.hpp>
 
 #include <cmath>
 #include <cstdio>
@@ -310,45 +311,57 @@ int main(int argc, char** argv) {
 
 #ifdef SHADCN_VI_PLAYER_UI
     const std::wstring whitePath = MakeWhiteCover(cache);
+    sv::DWriteText text;   // strings the engine's fonts cannot draw (Japanese, Korean, Russian below)
+    text.SetCacheDir(std::filesystem::path(cache) / "text");
+    text.fadeMs = 0;
     for (int shot = 0; shot < 3; ++shot) {
-        sv::GdiplusBackend be(W, H);
-        Scene(be.bitmap(), 1);
-        sv::Ui ui(be);
-        ui.Init(std::filesystem::path(cache) / "assets");
-        const std::wstring& coverFile = shot == 1 ? whitePath : coverPath;
-        sr::ui::layout::Art art;
-        art.cover = shot == 2 ? sv::Texture{} : ui.LoadTexture(Narrow(coverFile));
-        art.tint = shot == 2 ? 0 : Average(coverFile);
-        sr::media::Track t;
-        t.present = true;
-        t.playing = shot != 1;
-        t.title = shot == 1 ? "A Very Long Song Title That Will Not Fit In The Panel" : "Virtuous";
-        t.artist = shot == 1 ? "Juicy J" : "Mo Beats";
-        t.album = shot == 1 ? "FN 1.5" : "Motion";
-        t.positionMs = shot == 1 ? 19000 : 103000;
-        t.durationMs = shot == 2 ? 0 : shot == 1 ? 90000 : 148000;
-        t.sampledAtMs = 1000;
-        t.shuffle = shot == 1;
-        t.repeat = shot == 1 ? 1 : 0;
-        t.canShuffle = t.canRepeat = true;
-        sr::ui::Frame f;
-        f.menuOpen = true;
-        f.selected = true;
-        f.realStation = false;   // draw the stand-in name lines where the game draws its own
-        f.track = &t;
-        f.volume = shot == 1 ? 0.4f : 0.85f;
-        f.stationName = "Spotify";
-        const sr::ui::Keys keys{"[", "'", "]", ";", "/", "-", "="};
-        sr::ui::layout::Motion m;
-        m.hints = shot == 0 ? 1.0f : 0.0f;                        // the hints show for a few seconds after opening
-        m.artScale = t.playing ? 1.0f : 0.92f;
-        if (shot == 1) m.pulse[static_cast<int>(sr::ui::Control::Next)] = 1.0f;   // a key tap at its deepest
-        sr::ui::layout::Name(ui, f);
-        sr::ui::layout::Panel(ui, f, keys, 1.0f, 1000, art, m);
-        sr::ui::layout::Toast(ui, t, 1.0f, art);
-        static const wchar_t* names[] = {L"\\player.png", L"\\player-paused.png", L"\\player-noart.png"};
-        be.SavePng(out + names[shot]);
+        // Three passes: the first queues the non-Latin strings, the next draws them (and queues truncated ones).
+        for (int pass = 0; pass < 3; ++pass) {
+            sv::GdiplusBackend be(W, H);
+            Scene(be.bitmap(), 1);
+            sv::Ui ui(be);
+            ui.Init(std::filesystem::path(cache) / "assets");
+            ui.SetTextFallback(&text);
+            const std::wstring& coverFile = shot == 1 ? whitePath : coverPath;
+            sr::ui::layout::Art art;
+            art.cover = shot == 2 ? sv::Texture{} : ui.LoadTexture(Narrow(coverFile));
+            art.tint = shot == 2 ? 0 : Average(coverFile);
+            sr::media::Track t;
+            t.present = true;
+            t.playing = shot != 1;
+            // Japanese title, a Latin artist next to it (baseline check); Korean; Russian.
+            t.title = shot == 0 ? "\u30AE\u30BF\u30FC\u3068\u5B64\u72EC\u3068\u84BC\u3044\u60D1\u661F"
+                    : shot == 1 ? "\uBC24\uC591\uAC31 (Bam Yang Gang) \uBE44\uBE44 \uB77C\uC774\uBE0C \uBC84\uC804"
+                                : "\u0413\u0440\u0443\u043F\u043F\u0430 \u043A\u0440\u043E\u0432\u0438";
+            t.artist = shot == 0 ? "kessoku band" : shot == 1 ? "\uBE44\uBE44 (BIBI)" : "\u041A\u0438\u043D\u043E";
+            t.album = shot == 0 ? "\u7D50\u675F\u30D0\u30F3\u30C9" : shot == 1 ? "Bam Yang Gang" : "";
+            t.positionMs = shot == 1 ? 19000 : 103000;
+            t.durationMs = shot == 2 ? 0 : shot == 1 ? 90000 : 148000;
+            t.sampledAtMs = 1000;
+            t.shuffle = shot == 1;
+            t.repeat = shot == 1 ? 1 : 0;
+            t.canShuffle = t.canRepeat = true;
+            sr::ui::Frame f;
+            f.menuOpen = true;
+            f.selected = true;
+            f.realStation = false;   // draw the stand-in name lines where the game draws its own
+            f.track = &t;
+            f.volume = shot == 1 ? 0.4f : 0.85f;
+            f.stationName = "Spotify";
+            const sr::ui::Keys keys{"[", "'", "]", ";", "/", "-", "="};
+            sr::ui::layout::Motion m;
+            m.hints = shot == 0 ? 1.0f : 0.0f;                        // the hints show for a few seconds after opening
+            m.artScale = t.playing ? 1.0f : 0.92f;
+            if (shot == 1) m.pulse[static_cast<int>(sr::ui::Control::Next)] = 1.0f;   // a key tap at its deepest
+            sr::ui::layout::Name(ui, f);
+            sr::ui::layout::Panel(ui, f, keys, 1.0f, 1000, art, m);
+            sr::ui::layout::Toast(ui, t, 1.0f, art);
+            text.Flush();
+            static const wchar_t* names[] = {L"\\player.png", L"\\player-paused.png", L"\\player-noart.png"};
+            if (pass == 2) be.SavePng(out + names[shot]);
+        }
     }
+    text.Shutdown();
 #endif
     std::printf("previews written\n");
     return 0;
