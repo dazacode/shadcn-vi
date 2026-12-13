@@ -6,6 +6,10 @@ All notable changes to shadcn-vi are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Docs: Spotify Radio for GTA VI as the example mod, in the README and on its own page of the site.
+
 ## [1.0.0] - 2026-12-12
 
 The first release: the full shadcn/ui component set for ScriptHook VI mods.

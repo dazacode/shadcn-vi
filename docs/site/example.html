@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example mod: Spotify Radio for GTA VI, built with shadcn-vi | shadcn-vi</title>
+<meta name="description" content="Spotify Radio for GTA VI, the reference mod for shadcn-vi: an Apple-style Now Playing panel and song toasts drawn with shadcn-vi&#x27;s Material, Text, Slider and icons in a ScriptHook VI mod.">
+<link rel="canonical" href="https://dazacode.github.io/shadcn-vi/example.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#09090b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="shadcn-vi">
+<meta property="og:title" content="Example mod: Spotify Radio for GTA VI, built with shadcn-vi | shadcn-vi">
+<meta property="og:description" content="Spotify Radio for GTA VI, the reference mod for shadcn-vi: an Apple-style Now Playing panel and song toasts drawn with shadcn-vi&#x27;s Material, Text, Slider and icons in a ScriptHook VI mod.">
+<meta property="og:url" content="https://dazacode.github.io/shadcn-vi/example.html">
+<meta property="og:image" content="https://dazacode.github.io/shadcn-vi/images/hero.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="shadcn-vi: shadcn/ui components drawn in a GTA VI ScriptHook mod">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Example mod: Spotify Radio for GTA VI, built with shadcn-vi | shadcn-vi">
+<meta name="twitter:description" content="Spotify Radio for GTA VI, the reference mod for shadcn-vi: an Apple-style Now Playing panel and song toasts drawn with shadcn-vi&#x27;s Material, Text, Slider and icons in a ScriptHook VI mod.">
+<meta name="twitter:image" content="https://dazacode.github.io/shadcn-vi/images/hero.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Spotify Radio for GTA VI, the reference mod for shadcn-vi: an Apple-style Now Playing panel and song toasts drawn with shadcn-vi's Material, Text, Slider and icons in a ScriptHook VI mod.",
+  "url": "https://dazacode.github.io/shadcn-vi/example.html",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "shadcn-vi",
+    "url": "https://dazacode.github.io/shadcn-vi/"
+  },
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "shadcn-vi",
+    "codeRepository": "https://github.com/dazacode/shadcn-vi"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="./"><img src="favicon.svg" alt="" width="24" height="24"><span>shadcn-vi</span></a>
+<nav aria-label="Main"><ul>
+<li><a href="./">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="example.html" aria-current="page">Example mod</a></li>
+<li><a href="components.html">Components</a></li>
+<li><a href="theming.html">Theming</a></li>
+<li><a href="api.html">API reference</a></li>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="https://github.com/dazacode/shadcn-vi">GitHub</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main" class="wrap">
+<div class="page-head">
+<h1>Example mod: Spotify Radio</h1>
+<p class="lede">Spotify Radio for GTA VI is the reference mod for shadcn-vi, and so far the only mod built with it.
+It adds Spotify as a real station on the game's radio wheel. While you are tuned in, the radio menu shows an
+Apple-style Now Playing panel, and every new song pops up as a toast. Its source isn't public yet.</p>
+</div>
+
+<figure>
+<img src="images/player.png" alt="Spotify Radio's Now Playing panel and song toast in GTA VI, drawn with shadcn-vi" loading="lazy">
+<figcaption>Playing, with the song toast in the top right. Rendered offline from the mod's own player_ui.cpp.</figcaption>
+</figure>
+<figure>
+<img src="images/player-paused.png" alt="The paused Now Playing panel with a long Korean title cut to fit" loading="lazy">
+<figcaption>Paused: the artwork shrinks, shuffle and repeat-one are on, and a long Korean title is cut to fit.</figcaption>
+</figure>
+<figure>
+<img src="images/player-noart.png" alt="The Now Playing panel with no artwork and a Russian title" loading="lazy">
+<figcaption>No artwork and no track length, so the scrubber is hidden.</figcaption>
+</figure>
+
+<h2>What it uses</h2>
+<ul>
+<li><strong><code>sv::Material</code></strong>: the translucent panel and toast, tinted with the album cover's average colour.</li>
+<li><strong><code>sv::Text</code></strong> with the DirectWrite fallback: titles in Japanese, Korean, Russian and other scripts, cut to fit with an ellipsis.</li>
+<li><strong><code>sv::Slider</code>, <code>ui.Icon</code></strong>: the scrubber, the volume slider, and the filled play, pause and skip glyphs, which pulse when their key is pressed.</li>
+<li><strong><code>sv::ScopedOpacity</code>, <code>anim.hpp</code></strong>: the panel slides and fades in when the radio wheel opens, and the toast slides in from the top right.</li>
+<li><strong>The GDI+ preview backend</strong>: the screenshots on this page come from the mod's real <code>player_ui.cpp</code>, rendered without starting the game.</li>
+</ul>
+
+<h2>The toast, trimmed from the mod</h2>
+<pre><code>sv::Rect Toast(sv::Ui&amp; ui, const media::Track&amp; t, float presence, const Art&amp; art) {
+    constexpr float w = 360, h = 66, margin = 24, cover = 38;
+    const sv::Rect r{1920 - margin - w, std::round(margin - (1 - presence) * 28), w, h};
+    sv::ScopedOpacity fade(ui, presence);            // fades everything below
+    const sv::MaterialProps mat = PanelMaterial(art, 18);
+    sv::Material(ui, r, mat);                         // the frosted card
+    sv::Rect c = r.Inset(14);
+    Artwork(ui, sv::AlignIn(c.CutLeft(cover), cover, cover, sv::Align::Left, sv::VAlign::Center), 1, 8, art,
+            sv::MaterialFill(mat));
+    c.CutLeft(12);
+    const float ty = std::round(c.CenterY() - 20);
+    sv::Text(ui, {c.x, ty}, t.title, {{15, 20, sv::font::Bold}, White(1), sv::Align::Left, c.w});
+    sv::Text(ui, {c.x, ty + 20}, t.artist, {{15, 20, sv::font::Regular}, White(0.60f), sv::Align::Left, c.w});
+    return r;
+}</code></pre>
+
+<h2>Setup, once at load</h2>
+<pre><code>sv::Ui g_ui(g_backend, sv::Theme::Zinc());
+g_ui.SetScreen(screenW, screenH);
+g_ui.Init(dataDir / L"shadcn-vi");                   // writes the embedded textures once
+g_text.SetCacheDir(dataDir / L"shadcn-vi" / L"text");
+g_ui.SetTextFallback(&amp;g_text);                        // DirectWrite for anything past Latin-1</code></pre>
+
+<p>Building a mod with shadcn-vi? Open an issue or a discussion on
+<a href="https://github.com/dazacode/shadcn-vi">GitHub</a> and it can be listed here.</p>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>shadcn-vi is MIT licensed. The design follows <a href="https://ui.shadcn.com">shadcn/ui</a> (MIT) and the icon
+shapes follow <a href="https://lucide.dev">Lucide</a> (ISC).</p>
+<p>Not affiliated with or endorsed by shadcn, Vercel, Lucide, Rockstar Games or Take-Two Interactive.</p>
+<p><a href="https://github.com/dazacode/shadcn-vi">Source on GitHub</a> &middot; <a href="https://github.com/dazacode/shadcn-vi/blob/main/CHANGELOG.md">Changelog</a>
+&middot; <a href="https://github.com/dazacode/shadcn-vi/issues">Issues</a></p>
+</div>
+</footer>
+</body>
+</html>

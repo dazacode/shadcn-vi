@@ -104,6 +104,7 @@ SPECIAL_NAMES = {'input-otp': 'Input OTP'}
 PAGES = [
     ('index.html', 'Overview'),
     ('getting-started.html', 'Getting started'),
+    ('example.html', 'Example mod'),
     ('components.html', 'Components'),
     ('theming.html', 'Theming'),
     ('api.html', 'API reference'),

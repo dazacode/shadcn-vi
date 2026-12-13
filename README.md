@@ -23,6 +23,7 @@ tree and needs no Direct3D hook or extra DLL.
 
 - [Features](#features)
 - [Screenshots](#screenshots)
+- [Example mod: Spotify Radio](#example-mod-spotify-radio)
 - [Quick start](#quick-start)
 - [Components](#components)
 - [Theming](#theming)
@@ -65,6 +66,60 @@ tree and needs no Direct3D hook or extra DLL.
 
 ![The Spotify Radio mod's player panel and toast, drawn with shadcn-vi](docs/player.png)
 <!-- /gen:screenshots -->
+
+## Example mod: Spotify Radio
+
+The reference mod for shadcn-vi is **Spotify Radio for GTA VI**, and so far it is the only mod built with it. It adds
+Spotify as a real station on the game's radio wheel. While you are tuned in, the radio menu shows an Apple-style
+Now Playing panel, and every new song pops up as a toast. Its source isn't public yet.
+
+| Playing | Paused, long Korean title | No artwork |
+| --- | --- | --- |
+| <img src="docs/player.png" alt="Spotify Radio's Now Playing panel in GTA VI, drawn with shadcn-vi" width="280"> | <img src="docs/player-paused.png" alt="The paused panel with a truncated Korean title" width="280"> | <img src="docs/player-noart.png" alt="The panel with no artwork and a Russian title" width="280"> |
+
+What it uses:
+
+- **`sv::Material`:** the translucent panel and toast, tinted with the album cover's average colour.
+- **`sv::Text`** with the DirectWrite fallback: titles in Japanese, Korean, Russian and other scripts, cut to fit
+  with an ellipsis.
+- **`sv::Slider`, `ui.Icon`:** the scrubber, the volume slider, and the filled play, pause and skip glyphs, which
+  pulse when their key is pressed.
+- **`sv::ScopedOpacity`, `anim.hpp`:** the panel slides and fades in when the radio wheel opens, and the toast
+  slides in from the top right.
+- **The GDI+ preview backend:** the screenshots above come from the mod's real `player_ui.cpp`, rendered offline
+  without starting the game.
+
+The toast, trimmed from the mod:
+
+```cpp
+sv::Rect Toast(sv::Ui& ui, const media::Track& t, float presence, const Art& art) {
+    constexpr float w = 360, h = 66, margin = 24, cover = 38;
+    const sv::Rect r{1920 - margin - w, std::round(margin - (1 - presence) * 28), w, h};
+    sv::ScopedOpacity fade(ui, presence);            // fades everything below
+    const sv::MaterialProps mat = PanelMaterial(art, 18);
+    sv::Material(ui, r, mat);                         // the frosted card
+    sv::Rect c = r.Inset(14);
+    Artwork(ui, sv::AlignIn(c.CutLeft(cover), cover, cover, sv::Align::Left, sv::VAlign::Center), 1, 8, art,
+            sv::MaterialFill(mat));
+    c.CutLeft(12);
+    const float ty = std::round(c.CenterY() - 20);
+    sv::Text(ui, {c.x, ty}, t.title, {{15, 20, sv::font::Bold}, White(1), sv::Align::Left, c.w});
+    sv::Text(ui, {c.x, ty + 20}, t.artist, {{15, 20, sv::font::Regular}, White(0.60f), sv::Align::Left, c.w});
+    return r;
+}
+```
+
+Setup, once at load:
+
+```cpp
+sv::Ui g_ui(g_backend, sv::Theme::Zinc());
+g_ui.SetScreen(screenW, screenH);
+g_ui.Init(dataDir / L"shadcn-vi");                   // writes the embedded textures once
+g_text.SetCacheDir(dataDir / L"shadcn-vi" / L"text");
+g_ui.SetTextFallback(&g_text);                        // DirectWrite for anything past Latin-1
+```
+
+Building a mod with shadcn-vi? Open an issue or a discussion and it can be listed here.
 
 ## Quick start
 
