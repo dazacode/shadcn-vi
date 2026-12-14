@@ -24,6 +24,7 @@ tree and needs no Direct3D hook or extra DLL.
 - [Features](#features)
 - [Screenshots](#screenshots)
 - [Example mod: Spotify Radio](#example-mod-spotify-radio)
+- [On the phone: phone-kit](#on-the-phone-phone-kit)
 - [Quick start](#quick-start)
 - [Components](#components)
 - [Theming](#theming)
@@ -121,6 +122,25 @@ g_ui.SetTextFallback(&g_text);                        // DirectWrite for anythin
 ```
 
 Building a mod with shadcn-vi? Open an issue or a discussion and it can be listed here.
+
+## On the phone: phone-kit
+
+[phone-kit](https://github.com/dazacode/phone-kit) puts web apps on the GTA VI iFruit phone, and it
+ships shadcn-vi for them: the same themes, Lucide icons and components as CSS and JavaScript, generated
+from this repo so they stay in step. A mod can have a shadcn-vi menu in C++ and a phone app in HTML
+that look like one product.
+
+<p align="center"><img src="https://raw.githubusercontent.com/dazacode/phone-kit/main/docs/images/shadcn-vi-gallery.jpg" width="260" alt="shadcn-vi components in a phone-kit app">
+&nbsp;&nbsp;<img src="https://raw.githubusercontent.com/dazacode/phone-kit/main/docs/images/wallet.jpg" width="260" alt="phone-kit's Wallet example built with shadcn-vi"></p>
+
+```html
+<html data-theme="zinc">
+<link rel="stylesheet" href="/sdk/shadcn-vi/shadcn-vi.css">
+<script src="/sdk/shadcn-vi/shadcn-vi.js"></script>
+<button class="sv-button" autofocus><i data-icon="play"></i>Play</button>
+```
+
+See [phone-kit's shadcn-vi guide](https://github.com/dazacode/phone-kit/blob/main/docs/SHADCN-VI.md).
 
 ## Quick start
 
